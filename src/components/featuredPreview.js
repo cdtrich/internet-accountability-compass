@@ -17,7 +17,7 @@ export function featuredPreview() {
         "Using the Internet Accountability Compass to explore WSIS and GDC implementation",
       slug: "using-the-internet-accountability-compass-to-explore-wsis-and-gdc-implementation",
       image: wsisImage,
-      date: "6 November 2026",
+      date: "8 December 2026",
       author: "Nils Berglund",
     },
     {

@@ -40,7 +40,7 @@ const wsisData = FileAttachment("./data/wsis-mapping.csv").csv();
 
 <h1 id="using-the-internet-accountability-compass-to-explore-wsis-and-gdc-implementation">Using the Internet Accountability Compass to explore WSIS and GDC implementation</h1>
 
-<span class="blog-date">6 November 2026 · Nils Berglund</span>
+<span class="blog-date">8 December 2026 · Nils Berglund</span>
 
 The World Summit on the Information Society (WSIS) set out, in 2003 and 2005, a shared vision of a people-centred, inclusive and development-oriented information society, organised around eleven [Action Lines](https://www.itu.int/en/itu-wsis/Pages/ActionLines.aspx) that run from infrastructure and access to the ethical dimensions of digital life. Twenty years on, the [WSIS+20 review](https://unctad.org/system/files/official-document/a_res_80_173_en.pdf) concluded by the UN General Assembly in December 2025 reaffirmed that vision and turned attention to implementation. Action Line facilitators have been asked to prepare result-oriented roadmaps that link each Action Line to relevant Sustainable Development Goal targets and [Global Digital Compact](https://www.un.org/global-digital-compact) commitments, with potential targets, indicators and metrics. The [Partnership on Measuring ICT for Development](https://www.itu.int/en/ITU-D/Statistics/Pages/intlcoop/partnership/followup.aspx) has been asked to review the existing set of ICT indicators and methodologies. Both report to the Commission on Science and Technology for Development in 2027.
 
