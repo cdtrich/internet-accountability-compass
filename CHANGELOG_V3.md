@@ -1,5 +1,19 @@
 # Changelog: v3
 
+## 2026-12-14 — README rewritten for maintenance
+
+- README.md was the Observable starter text (title "DFI Tracker", a tree with
+  src/countries/template.md and generatePage.r that do not exist, `npm run deploy` as
+  "Deploy your project to Observable"). Now: project name, actual structure, and an
+  "Updating content" section: Perspectives posts (entry markup, Read more/less summary,
+  1280x853 3:2 photos, ToC is automatic), linking a PDF through FileAttachment and the
+  hosted pdf.js viewer, landing tiles in featuredPreview.js, toggles take their years from
+  the data, regenerating country pages, data refresh (points to DEV_NOTES.md). Deployment
+  noted as GitHub Actions on push to `main`.
+- Still missing (Phase 1.4): the dev -> staging -> live promote path and `main` protection.
+- README.md has the Windows read-only attribute (since Feb 2026); it was cleared to write
+  and set again afterwards.
+
 ## 2026-12-14 — Directions toggle: year labels
 
 - src/directions.md map toggle: "Latest" -> "2026 score", "Historical" -> "Change 2025→2026".
