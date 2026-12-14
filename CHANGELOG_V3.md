@@ -1,5 +1,12 @@
 # Changelog: v3
 
+## 2026-12-14 — Removed unused blogPreview.js and perspectives_entry4_wsis.jpg
+
+- src/components/blogPreview.js (old landing tiles, imported by no page) and
+  src/img/perspectives_entry4_wsis.jpg (no longer referenced since the tiles use the posts'
+  photos) deleted. `git grep` finds them only in historical notes (INVENTORY_UI.md,
+  v3_BRIEF.md, this changelog). Build: 1228 links validated, no broken links.
+
 ## 2026-12-14 — Methodology: notes and dataset served from the site itself
 
 - The five file links on /methodology pointed at the staging repo's raw files
