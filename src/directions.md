@@ -142,10 +142,15 @@ const filterLegend = (domain, range) => {
 <!-- Map toggle -->
 
 ```js
+// Years from the data, so the labels follow the next data update. "score",
+// not "total score": this page shows the score of the selected direction
+const latestYear = d3.max(dfiCardinalParse, (d) => d.year);
+const previousYear = latestYear - 1;
+
 const mapMode = view(
   modeToggle({
-    label1: "Latest",
-    label2: "Historical",
+    label1: `${latestYear} score`,
+    label2: `Change ${previousYear}→${latestYear}`,
     value1: "latest",
     value2: "historical",
     initial: "latest",
@@ -167,8 +172,7 @@ const selectedPillar = view(
 <!-- key stats -->
 
 ```js
-const latestYear = d3.max(dfiCardinalParse, (d) => d.year);
-const previousYear = latestYear - 1;
+// latestYear, previousYear: defined in the map toggle cell
 
 // Create fillScale instance for color calculations
 const fillScale = colorScales();

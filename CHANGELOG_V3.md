@@ -1,5 +1,16 @@
 # Changelog: v3
 
+## 2026-12-14 — Directions toggle: year labels
+
+- src/directions.md map toggle: "Latest" -> "2026 score", "Historical" -> "Change 2025→2026".
+  "score", not "total score": this page maps the selected direction's score. The change view
+  compares latestYear with latestYear - 1, as on the landing page. Years from the data
+  (`d3.max(dfiCardinalParse, year)`); `latestYear`/`previousYear` moved from the key-stats
+  cell into the toggle cell (same reason as index.md: the key-stats cell reads `mapMode`).
+  Values unchanged.
+- Verify: /directions at 1280 and 375 px shows the labels on one line (375: x=35..303), no
+  horizontal scroll; the second item switches the map and key figures.
+
 ## 2026-12-14 — Perspectives photos downsized to 1280x853
 
 - The four post photos in src/img/ (also the landing tile images) resized in place to
