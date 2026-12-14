@@ -1,5 +1,14 @@
 # Changelog: v3
 
+## 2026-12-14 — Perspectives: "Read more" becomes "Read less" while open
+
+- Each `<details class="blog-read-more">` summary in src/perspectives.md now holds two
+  spans, `.label-more` ("Read more") and `.label-less` ("Read less"). style.css (next to
+  the other .blog-read-more rules) shows one or the other from `details[open]`. No JS.
+- New posts should copy this summary markup.
+- Verify: on /perspectives, expand a post: the summary reads "Read less"; collapse it:
+  "Read more". Screen readers read only the visible label (display:none on the other).
+
 ## 2026-12-14 — Methodology: dataset download points at V3.0
 
 - src/methodology.md "Download the dataset" linked to

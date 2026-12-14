@@ -42,7 +42,7 @@ The official [WSIS-SDG matrix](https://www.itu.int/net4/wsis/sdg/) and [WSIS-GDC
 The Compass draws on twelve established global indicators, grouped into four dimensions: connectivity and infrastructure, rights and freedoms, responsibility and sustainability, and trust and resilience. Each category below opens with the core question it speaks to and what the Compass indicators can tell us about it, lists the Action Lines and WSIS+20 priorities most closely involved, and maps the three indicators to their nearest Action Lines, SDG targets and Global Digital Compact commitments. Each category closes with the open questions that the WSIS process, and the global measurement community more broadly, still needs to answer.
 
 <details class="blog-read-more">
-<summary>Read more</summary>
+<summary><span class="label-more">Read more</span><span class="label-less">Read less</span></summary>
 
 ## Connectivity and infrastructure
 
@@ -131,7 +131,7 @@ Accountability has emerged as a central challenge of contemporary digital govern
 The Internet Accountability Compass partly addresses these challenges by providing a structured, comparative view of how countries are implementing key digital policy commitments that shape the governance and experience of the Internet. It draws on selected, publicly available datasets and indices to promote transparency, support self-assessment, and enable peer learning, rather than ranking or naming and shaming. But the Compass has also revealed how the persisting structural gaps complicate efforts to determine whether digital governance commitments translate into concrete outcomes. They also unmask deeper questions about the maturity of accountability mechanisms in the Internet ecosystem. Understanding where monitoring is possible, where evidence remains scarce, and where governance capacities are limited is essential for strengthening accountability in practice. In that sense, the Compass allows for several important observations that may guide future policymaking in the digital domain.
 
 <details class="blog-read-more">
-<summary>Read more</summary>
+<summary><span class="label-more">Read more</span><span class="label-less">Read less</span></summary>
 
 ## Mismatch between commitments and implementation persists
 
@@ -214,7 +214,7 @@ In December 2025, governments concluded a significant review of global digital c
 As the Internet and digital technologies continue to reshape economies, societies, and geopolitics, we talked with Part-time Professor Patryk Pawlak and Project Lead Nils Berglund, who deliver the Global Initiative on the Future of the Internet project at the Robert Schuman Centre for Advanced Studies, about the outcomes of the review and the most pressing concern: have states delivered on their commitment to use the Internet as a transformative force working for the benefit of all people?
 
 <details class="blog-read-more">
-<summary>Read more</summary>
+<summary><span class="label-more">Read more</span><span class="label-less">Read less</span></summary>
 
 ## What is your assessment of WSIS+20?
 
@@ -277,7 +277,7 @@ The gap between the language of commitment—where states pledge to uphold an op
 Yet the data infrastructure, the interpretive expertise, and the institutional mechanisms underlying such indicators and methodologies are often disproportionately shaped by global-level assumptions and lack regional context and nuance. Bridging this gap requires treating regional approaches not as secondary inputs, but as foundational building blocks of any credible accountability architecture.
 
 <details class="blog-read-more">
-<summary>Read more</summary>
+<summary><span class="label-more">Read more</span><span class="label-less">Read less</span></summary>
 
 ## When global benchmarks obscure local realities
 

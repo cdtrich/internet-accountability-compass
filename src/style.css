@@ -1447,6 +1447,14 @@ a.blog-preview-tile:hover .blog-img-wrap img {
   color: var(--theme-foreground-focus, #007162);
   margin: 1rem 0;
 }
+/* Summary label follows the state: "Read more" closed, "Read less" open */
+.blog-read-more > summary .label-less,
+.blog-read-more[open] > summary .label-more {
+  display: none;
+}
+.blog-read-more[open] > summary .label-less {
+  display: inline;
+}
 .blog-read-more > h2:first-of-type {
   margin-top: 0;
 }
