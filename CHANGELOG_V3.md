@@ -7,12 +7,13 @@
   commits 3b7d621, e0e47d7). Live date is 8 December 2026.
 - dev: date changed from 6 November to 8 December 2026 in src/perspectives.md (blog-date)
   and src/components/featuredPreview.js (landing tile), so the v3 PR does not revert it.
-- For the v3 PR into `main` (main now differs from v2 in these files):
-  - delete src/wsis-hotfix.css and its `<link>` in src/perspectives.md (temporary: tokens and
-    tooltip rules for the WSIS charts, which live in style.css on dev);
-  - main dropped the Cadmus tile (Latin America and the Caribbean, Olga Cavalli) from
-    featuredPreview.js, as dev did in 7afe677: expect conflicts in perspectives.md and
-    featuredPreview.js; take dev's versions.
+- origin/main merged into dev (local merge; resolved to dev's versions): the v3 PR now has
+  no conflicts from the hotfix. In the merge, src/wsis-hotfix.css was deleted (with its
+  `<link>`, which only existed on main's perspectives.md): it was a temporary copy of the
+  WSIS chart tokens and tooltip rules, which live in style.css on dev. main had also dropped
+  the Cadmus tile (Olga Cavalli) from featuredPreview.js, as dev did in 7afe677.
+  Check: the merge commit's tree equals its dev parent (`git diff HEAD^1 HEAD` shows only
+  this changelog).
 - Verify: dev and live show "8 December 2026 · Nils Berglund" under the post heading on
   /perspectives and on the landing tile.
 
