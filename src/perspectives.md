@@ -27,7 +27,7 @@ const wsisData = FileAttachment("./data/wsis-mapping.csv").csv();
 
 <a class="blog-img-link" href="#using-the-internet-accountability-compass-to-explore-wsis-and-gdc-implementation">
   <div class="blog-img-wrap">
-    <img src="./img/perspectives_entry4_wsis.jpg" alt="Screengrab of a map displaying the total Internet Accountability score">
+    <img src="./img/matt-reiter-QcS3_Zh0rx8-unsplash.jpg" alt="An image of a compass on a walltop. Photo credit: Matt Reiter/Unsplash">
   </div>
 </a>
 
@@ -112,7 +112,7 @@ _Explore the Internet Accountability Compass by country and category, or read ou
 
 <a class="blog-img-link" href="#charting-a-way-for-stronger-internet-accountability">
   <div class="blog-img-wrap">
-    <img src="https://picsum.photos/seed/charting/640/340" alt="">
+    <img src="./img/johnny-appleseed-f2krpIYBrJc-unsplash.jpg" alt="Abstract image of screens in the dark. Photo credit: Johnny Appleseed/Unsplash">
   </div>
 </a>
 
@@ -260,7 +260,7 @@ You can read the full piece [here](https://www.eui.eu/news-hub?id=from-promises-
 
 <a class="blog-img-link" href="#regional-contributions-to-global-internet-accountability-debates">
   <div class="blog-img-wrap">
-    <img src="https://picsum.photos/seed/debates/640/340" alt="">
+    <img src="./img/55377397629_56e1ffb67b_k.jpg" alt="Participants of the World Summit on the Information Society (WSIS) Forum 2026, 6 to 10 July 2026 in Geneva, Switzerland, in a conference room. Photo credit: ITU/Pierre Albouy">
   </div>
 </a>
 
