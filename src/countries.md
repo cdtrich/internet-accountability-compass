@@ -68,9 +68,10 @@ const sampleCommitments = dfiFull.filter((d) => d.NAME_ENGL === "Afghanistan");
 
 ```js
 // Create the toggle elements
+// Labels from the data year (latestYear: defined below from dfiFull)
 const viewModeToggle = modeToggle({
-  label1: "Latest",
-  label2: "Historical",
+  label1: `${latestYear} total score`,
+  label2: `Change ${latestYear - 1}→${latestYear}`,
   value1: "latest",
   value2: "historical",
   initial: "latest",

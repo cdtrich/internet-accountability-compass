@@ -1,4 +1,4 @@
-/* Mode Toggle (Latest/Historical) - styled like customLegend */
+/* Mode Toggle (total score / change; chart type) - styled like customLegend */
 .mode-toggle {
   display: flex;
   justify-content: center;
@@ -47,9 +47,13 @@
   filter: var(--ui-hover-filter);
 }
 
-/* 44px tap target on phones */
+/* 44px tap target on phones. Side padding 16px (not 24px): the year labels
+   ("2026 total score" / "Change 2025→2026") fit on one line at 375px with
+   room either side */
 @media (max-width: 768px) {
   .mode-toggle-item {
+    padding-left: 16px;
+    padding-right: 16px;
     min-height: 44px;
     box-sizing: border-box;
     display: flex;

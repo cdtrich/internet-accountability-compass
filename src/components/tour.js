@@ -48,9 +48,9 @@ const COPY = {
       },
       explore: {
         title: "Explore the map",
-        // Historical compares the latest year with the previous one
-        body: "Hover over a country for its details and click it to open its page. Zoom with the + and − buttons or Ctrl/⌘ + scroll; the ⌂ button resets the view. The Latest / Historical switch above the figures shows current scores or the change since the previous year.",
-        bodyTouch: "Tap a country to open its page. Pinch to zoom; the ⌂ button resets the view. The Latest / Historical switch above the figures shows current scores or the change since the previous year.",
+        // The map switch compares the latest data year with the previous one
+        body: "Hover over a country for its details and click it to open its page. Zoom with the + and − buttons or Ctrl/⌘ + scroll; the ⌂ button resets the view. The switch above the figures shows the latest total score or its change since the previous year.",
+        bodyTouch: "Tap a country to open its page. Pinch to zoom; the ⌂ button resets the view. The switch above the figures shows the latest total score or its change since the previous year.",
       },
       nav: {
         title: "Find your way around",
@@ -428,7 +428,7 @@ function place(scroll) {
             : band[0] + RING_PAD;
     } else if (stacked) {
       // Card below the ring when the step asks for it; then also keep
-      // step.keep (the Latest / Historical switch above the figures) in view
+      // step.keep (the total score / change switch above the figures) in view
       const below = step.place?.[0] === "below";
       const avail = h - top - 2 * EDGE;
       const k = below && step.keep && document.querySelector(step.keep);

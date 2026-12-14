@@ -109,7 +109,7 @@ The Compass is not a definitive answer to the challenge of accountability. Rathe
 </p>
 
 <p style="font-size: 1.1em !important">
-The toggle between latest and historical data switches between the current state of play and how each country's overall performance has changed since the previous year's data.</p>
+The toggle switches between each country's total score for the most recent year and how its overall performance has changed since the previous year's data.</p>
 
 <div class="desktop-notice" id="notice">
   Desktop recommended for full interactivity
@@ -141,10 +141,14 @@ The toggle between latest and historical data switches between the current state
 <!-- Map toggle -->
 
 ```js
+// Years from the data, so the labels follow the next data update
+const latestYear = d3.max(dfiCardinal, (d) => d.year);
+const previousYear = latestYear - 1;
+
 const mapMode = view(
   modeToggle({
-    label1: "Latest",
-    label2: "Historical",
+    label1: `${latestYear} total score`,
+    label2: `Change ${previousYear}→${latestYear}`,
     value1: "latest",
     value2: "historical",
     initial: "latest",
@@ -157,8 +161,7 @@ const mapMode = view(
 ```js
 // console.log("dfiCardinal", dfiCardinal);
 // Key stats for Total Score
-const latestYear = d3.max(dfiCardinal, (d) => d.year);
-const previousYear = latestYear - 1;
+// latestYear, previousYear: defined in the map toggle cell
 // console.log("latestYear", latestYear);
 
 // Create fillScale instance for color calculations

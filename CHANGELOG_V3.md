@@ -1,5 +1,24 @@
 # Changelog: v3
 
+## 2026-12-14 — Map and Countries toggle: year labels
+
+- The `modeToggle` labels on the landing map (src/index.md, `mapMode`) and on
+  src/countries.md (`viewModeToggle`): "Latest" -> "2026 total score", "Historical" ->
+  "Change 2025→2026". Values stay "latest"/"historical", so no chart logic changes.
+- The years come from the data, not hardcoded: `latestYear = d3.max(year)` (dfiCardinal on
+  the landing page, dfiFull on Countries; both max 2026 today), previous = latestYear - 1,
+  the same pair the change view already compares. On index.md, `latestYear`/`previousYear`
+  moved from the key-stats cell into the toggle cell (the key-stats cell reads `mapMode`,
+  so defining them there and using them in the toggle would be a cycle).
+- Text naming the old labels reworded: the intro sentence in src/index.md, the two
+  tour card strings in src/components/tour.js (and two comments).
+- src/modeToggle.css: item side padding 24px -> 16px at <= 768px. At 375 px the long
+  labels fit on one line either way, but with 24px the toggle ran from x=2 to 335 (main is
+  0..338 wide at 375, so centred content sits left). With 16px: x=18 to 319, inside the
+  text column. Also applies to the Compass/Heatmap toggle. Desktop unchanged.
+- Verify: at 1280 and 375 px, / and /countries show the new labels, one line each, no
+  horizontal scroll (scrollWidth = viewport); clicking the second item switches views.
+
 ## 2026-12-14 — Perspectives: "From Promises to Practice" removed; landing tiles = 3 latest
 
 - src/perspectives.md: ENTRY 2 ("From Promises to Practice: The Real Test of Global Digital
