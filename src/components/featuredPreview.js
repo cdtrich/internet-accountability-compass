@@ -1,8 +1,16 @@
 import { FileAttachment } from "observablehq:stdlib";
 import { basePath } from "./basePath.js";
 
+// Tiles = the three latest posts on /perspectives, newest first. Images are the
+// same files as the posts' hero images in src/perspectives.md.
 const wsisImage = await FileAttachment(
-  "../img/perspectives_entry4_wsis.jpg",
+  "../img/matt-reiter-QcS3_Zh0rx8-unsplash.jpg",
+).url();
+const chartingImage = await FileAttachment(
+  "../img/johnny-appleseed-f2krpIYBrJc-unsplash.jpg",
+).url();
+const regionalImage = await FileAttachment(
+  "../img/55377397629_56e1ffb67b_k.jpg",
 ).url();
 
 export function featuredPreview() {
@@ -18,17 +26,16 @@ export function featuredPreview() {
     {
       title: "Charting a Way for Stronger Internet Accountability",
       slug: "charting-a-way-for-stronger-internet-accountability",
-      image: "https://picsum.photos/seed/charting/640/340",
+      image: chartingImage,
       date: "27 May 2026",
       author: "Patryk Pawlak",
     },
     {
-      title:
-        "From Promises to Practice: The Real Test of Global Digital Cooperation",
-      slug: "from-promises-to-practice-the-real-test-of-global-digital-cooperation",
-      image: "https://picsum.photos/seed/cooperation/640/340",
-      date: "27 April 2026",
-      author: "Patryk Pawlak and Nils Berglund",
+      title: "Regional Contributions to Global Internet Accountability Debates",
+      slug: "regional-contributions-to-global-internet-accountability-debates",
+      image: regionalImage,
+      date: "27 May 2026",
+      author: "Nils Berglund",
     },
   ];
 

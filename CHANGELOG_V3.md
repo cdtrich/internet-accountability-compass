@@ -1,5 +1,25 @@
 # Changelog: v3
 
+## 2026-12-14 — Perspectives: "From Promises to Practice" removed; landing tiles = 3 latest
+
+- src/perspectives.md: ENTRY 2 ("From Promises to Practice: The Real Test of Global Digital
+  Cooperation", 27 May 2026, Pawlak and Berglund) removed: image link, h1, date, text and
+  its read-more block (61 lines). The mobile ToC is built from `.body-text h1[id]` at
+  runtime, so it drops the entry by itself.
+- src/components/featuredPreview.js (landing tiles): the tile for that post removed. The
+  tiles are the three latest posts by date: WSIS/GDC (8 Dec), Charting a Way (27 May),
+  Regional Contributions (27 May). Charting and Regional share a date; Charting sits higher
+  on the page and comes first.
+- Tile images are now the posts' own hero images from perspectives.md
+  (matt-reiter-…, johnny-appleseed-…, 55377397629_…), via FileAttachment, instead of
+  perspectives_entry4_wsis.jpg and picsum.photos placeholders. perspectives_entry4_wsis.jpg
+  is no longer referenced anywhere in src/. Note: these files are full-size (2048 to 4158 px
+  wide, 0.8 to 1.6 MB each, about 3.2 MB for the three tiles; `loading="lazy"`).
+- Leftover references to the slug (`git grep`): only src/components/blogPreview.js, which
+  no page imports (dead), and archived audit logs.
+- Verify: /perspectives has three posts; the landing page shows three tiles with photos and
+  each tile jumps to its post.
+
 ## 2026-12-14 — Perspectives: "Read more" becomes "Read less" while open
 
 - Each `<details class="blog-read-more">` summary in src/perspectives.md now holds two
