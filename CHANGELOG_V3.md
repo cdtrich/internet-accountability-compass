@@ -1,5 +1,20 @@
 # Changelog: v3
 
+## 2026-12-14 — Perspectives photos downsized to 1280x853
+
+- The four post photos in src/img/ (also the landing tile images) resized in place to
+  1280x853 (3:2, twice the 640 px hero width), JPEG quality 0.82, metadata stripped; file
+  names unchanged, so no references change. Done in headless Chrome (canvas, high-quality
+  smoothing; no image tools on this machine).
+  - sebastian-schuster-…: 3888x5184 portrait, centre-cropped to 3:2 (the same crop the CSS
+    showed), 3,431,381 -> 178,694 bytes
+  - matt-reiter-…: 4158x2772 -> 1,597,909 -> 117,249 bytes
+  - johnny-appleseed-…: 3024x2016 -> 861,899 -> 138,559 bytes
+  - 55377397629_…: 2048x1366 -> 786,629 -> 200,848 bytes
+  Total 6.68 MB -> 0.64 MB. The landing page's three tiles: 5.9 MB -> 0.43 MB.
+- Rollback: `git checkout <parent> -- src/img/<file>` (originals are in git history).
+- Verify: /perspectives and the landing tiles show the same framing as before.
+
 ## 2026-12-14 — Perspectives: analysis PDF opens in the pdf.js viewer
 
 - The "Read the full analysis here" link in the new post now opens Mozilla's hosted pdf.js
