@@ -1,5 +1,16 @@
 # Changelog: v3
 
+## 2026-12-14 — data-README.md brought up to date
+
+- src/data/data-README.md named Internet_Accountability_IndexV6.xlsx as the main source and
+  listed loaders and files that do not exist (worldMap.json.R, sources_csv.R, IndexV5,
+  CNTR_RG_60M_2020, map.json). Now: V3.0 is the main source (read by dfiFull and
+  dfiCardinal, behind "Download the dataset"), the provenance workbook, V6/V2.1/Sources-sep24
+  as unused older files, country_names.R, sources.csv.R's Google Sheet and its root
+  sources.csv side effect, sources/ and perspectives/ folders, wsis-mapping.csv, the GeoJSON
+  files actually used (20M, 60M; 10M unused), the cache rule (loader newer than output)
+  with a pointer to DEV_NOTES.md, and the R packages the loaders load.
+
 ## 2026-12-14 — New post: "It was marked by"
 
 - src/perspectives.md, "Promises Broken, Promises Kept", second paragraph: "It marked by a
