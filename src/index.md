@@ -6,23 +6,89 @@
 <link rel="stylesheet" href="style.css">
 <!-- <link rel="stylesheet" href="./toggleSwitch.css"> -->
 <link rel="stylesheet" href="./modeToggle.css">
-<!-- sidebar -->
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
-    />
-    <link rel="stylesheet" href="sidebar.css" />
 </head>
+
+<!-- onboarding tour: "?" button (fixed, so no layout shift; the tour cell
+     below moves it next to the nav); tour.js and tour.css load lazily -->
+<style>
+.tour-launch {
+  position: fixed;
+  /* top: in the WordPress embed the frame's bottom starts below the window */
+  top: 16px;
+  right: 16px;
+  z-index: 1003;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  background: var(--sidebar-color);
+  color: var(--sidebar-text-color);
+  font: 700 1.25rem/1 var(--sans-serif);
+  box-shadow: 2px 0 10px rgba(0, 0, 0, 0.2);
+  cursor: pointer;
+}
+.tour-launch:hover {
+  color: var(--hover-color);
+}
+.tour-launch:focus-visible {
+  outline: 2px solid var(--hover-color);
+  outline-offset: 2px;
+}
+/* in the mobile top bar (48px, sidebar.css) */
+@media (max-width: 768px) {
+  .tour-launch {
+    top: 2px;
+    right: 8px;
+    box-shadow: none;
+  }
+}
+</style>
+<div class="tour-mount"><button type="button" class="tour-launch" aria-label="Show the tour" title="How to use this site">?</button></div>
 
 <!-- import components -->
 
 ```js
 import colorScales from "./components/scales.js";
+import { bins, decline, noChange as noChangeColor, ink } from "./components/tokens.js";
 import { mapTotalD3 } from "./components/mapTotalD3.js";
-import { sidebar } from "./components/sidebar.js";
 import { featuredPreview } from "./components/featuredPreview.js";
 // import { toggleSwitch } from "./components/toggleSwitch.js";
 import { modeToggle } from "./components/modeToggle.js";
+```
+
+<!-- onboarding tour: lazy-loaded after `load` + idle; never for automated runs
+     (navigator.webdriver, Lighthouse) or with ?tour=0; ?tour=1 forces it.
+     Storage rules and the TOUR_ENABLED switch live in components/tour.js -->
+
+```js
+{
+  const button = document.querySelector(".tour-launch");
+  // #observablehq-main is a stacking context (z-index: 0) under the mobile top
+  // bar; next to the nav the button can sit on top of it (and is early in the
+  // tab order). Fixed position, so the move shifts nothing.
+  document.getElementById("observablehq-header")?.append(button);
+  const css = FileAttachment("./tour.css").href;
+  const load = () => import("./components/tour.js");
+  button.addEventListener("click", () =>
+    load().then((m) => m.openTour({ css, opener: button })),
+  );
+  const q = new URLSearchParams(location.search).get("tour");
+  const automated =
+    navigator.webdriver || /Chrome-Lighthouse/.test(navigator.userAgent);
+  if (q === "1" || (q !== "0" && !automated)) {
+    const idle = window.requestIdleCallback || ((f) => setTimeout(f, 200));
+    const start = () =>
+      idle(() => load().then((m) => m.startTour({ css, opener: button })), {
+        timeout: 4000,
+      });
+    if (document.readyState === "complete") start();
+    else addEventListener("load", start, { once: true });
+  }
+}
 ```
 
 <!-- hero -->
@@ -43,7 +109,7 @@ The Compass is not a definitive answer to the challenge of accountability. Rathe
 </p>
 
 <p style="font-size: 1.1em !important">
-The toggle between latest and historical data switches between the current state of play and how each country's overall performance has changed since the previous year's data.</p>
+The toggle switches between each country's total score for the most recent year and how its overall performance has changed since the previous year's data.</p>
 
 <div class="desktop-notice" id="notice">
   Desktop recommended for full interactivity
@@ -75,10 +141,14 @@ The toggle between latest and historical data switches between the current state
 <!-- Map toggle -->
 
 ```js
+// Years from the data, so the labels follow the next data update
+const latestYear = d3.max(dfiCardinal, (d) => d.year);
+const previousYear = latestYear - 1;
+
 const mapMode = view(
   modeToggle({
-    label1: "Latest",
-    label2: "Historical",
+    label1: `${latestYear} total score`,
+    label2: `Change ${previousYear}→${latestYear}`,
     value1: "latest",
     value2: "historical",
     initial: "latest",
@@ -91,8 +161,7 @@ const mapMode = view(
 ```js
 // console.log("dfiCardinal", dfiCardinal);
 // Key stats for Total Score
-const latestYear = d3.max(dfiCardinal, (d) => d.year);
-const previousYear = latestYear - 1;
+// latestYear, previousYear: defined in the map toggle cell
 // console.log("latestYear", latestYear);
 
 // Create fillScale instance for color calculations
@@ -161,9 +230,9 @@ if (mapMode === "latest") {
   const totalColor = fillScale.getColor("Total score", 100);
 
   statsData = [
-    { label: "Decrease", count: decreases, color: "#FDE74C" },
-    { label: "No change", count: noChange, color: "#afb6b5" },
-    { label: "Increase", count: increases, color: "#007162ff" },
+    { label: "▼ Decrease", count: decreases, color: decline },
+    { label: "No change", count: noChange, color: noChangeColor },
+    { label: "▲ Increase", count: increases, color: bins.leading },
   ];
 }
 ```
@@ -174,12 +243,13 @@ if (mapMode === "latest") {
 <div class="body-text">
   <div
     class="grid keystats-grid ${mapMode === 'latest' ? 'grid-cols-4' : 'grid-cols-3'}"
+    data-tour="figures"
   >
     ${statsData.map((stat) => html`
     <div class="card key">
-      <span class="very-big" style="color: ${stat.color};">${stat.count}</span
-      ><span style="color: ${stat.color};">countries</span>
-      <h2>${stat.label}</h2>
+      <span class="very-big" style="color: ${ink};">${stat.count}</span
+      ><span style="color: ${ink};">countries</span>
+      <h2><span style="display: inline-block; width: 0.8em; height: 0.8em; margin-right: 0.35em; vertical-align: -0.05em; background: ${stat.color}; border: 0.5px solid ${ink};"></span>${stat.label}</h2>
     </div>
     `)}
   </div>
@@ -363,9 +433,3 @@ const uniqueCommitments = [
 ];
 const uniquePillars = [...new Set(dfiCardinal.map((item) => item.pillar_txt))];
 ```
-
-<!-- sidebar -->
-<!--  -->
-<div>
-    ${sidebar()}
-</div>

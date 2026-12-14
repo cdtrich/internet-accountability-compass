@@ -9,12 +9,6 @@ title: "Coutry overview"
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,100..900;1,100..900&family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&family=PT+Sans:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="./modeToggle.css">
-<!-- sidebar -->
-<link
-  rel="stylesheet"
-  href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
-/>
-<link rel="stylesheet" href="./sidebar.css" />
 </head>
 
 <!-- back to root button -->
@@ -27,9 +21,9 @@ title: "Coutry overview"
 
 ```js
 import { colorScales } from "./components/scales.js";
-import { polarD3 } from "./components/polarD3.js";
+// v3 polar bars; to switch back: import { polarD3 } from "./components/polarD3.js";
+import { polarBarsD3 } from "./components/polarBarsD3.js";
 import { heatmap } from "./components/heatmapD3.js";
-import { sidebar } from "./components/sidebar.js";
 import { sparklineTableD3 } from "./components/sparklineTableD3.js";
 // import { toggleSwitch } from "./components/toggleSwitch.js";
 import { modeToggle } from "./components/modeToggle.js";
@@ -45,8 +39,6 @@ const dfiCardinal = FileAttachment("./data/dfiCardinal.csv").csv({
 ```
 
 ```js
-// check if viewed on mobile
-const isMobile = window.innerWidth <= 768;
 // const colors = ["#32baa7", "#0e4876", "#643291", "#962c8c"];
 const sampleCommitments = dfiFull.filter((d) => d.NAME_ENGL === "Afghanistan");
 ```
@@ -76,9 +68,10 @@ const sampleCommitments = dfiFull.filter((d) => d.NAME_ENGL === "Afghanistan");
 
 ```js
 // Create the toggle elements
+// Labels from the data year (latestYear: defined below from dfiFull)
 const viewModeToggle = modeToggle({
-  label1: "Latest",
-  label2: "Historical",
+  label1: `${latestYear} total score`,
+  label2: `Change ${latestYear - 1}→${latestYear}`,
   value1: "latest",
   value2: "historical",
   initial: "latest",
@@ -140,14 +133,38 @@ Object.values(grouped).forEach((entries) => {
 </div>
 
 ```js
+// The three views follow the viewport: like resize(), but the mobile flag is
+// read at draw time (not once per page load), and after the first draw it
+// redraws only once, 250 ms after the width stops changing (not per frame).
+// The old output is replaced; its listeners go with it.
+function viewResize(render, delay = 250) {
+  const div = document.createElement("div");
+  div.style.position = "relative";
+  let drawn, latest, timer;
+  const draw = () => {
+    drawn = latest;
+    div.replaceChildren(render(latest, window.innerWidth <= 768));
+  };
+  const observer = new ResizeObserver(([entry]) => {
+    latest = entry.contentRect.width;
+    clearTimeout(timer);
+    if (latest <= 0 || latest === drawn) return;
+    if (drawn === undefined) draw();
+    else timer = setTimeout(draw, delay);
+  });
+  observer.observe(div);
+  invalidation.then(() => (observer.disconnect(), clearTimeout(timer)));
+  return div;
+}
+
 const chartView =
   viewMode === "latest" && chartType === "compass"
     ? html`<div class="figure-w-full">
         <div class="card">
-          ${resize((width) =>
-            polarD3(
+          ${viewResize((width, mobile) =>
+            polarBarsD3(
               dfiFull.filter((d) => d.year === latestYear),
-              isMobile,
+              mobile,
               { width },
             ),
           )}
@@ -156,10 +173,10 @@ const chartView =
     : viewMode === "latest" && chartType === "heatmap"
       ? html`<div class="figure-w-full">
           <div class="card">
-            ${resize((width) =>
+            ${viewResize((width, mobile) =>
               heatmap(
                 dfiCardinalLong.filter((d) => d.year === latestYear),
-                isMobile,
+                mobile,
                 { width },
               ),
             )}
@@ -167,8 +184,8 @@ const chartView =
         </div>`
       : html`<div class="body-text">
           <div class="card">
-            ${resize((width) =>
-              sparklineTableD3(dfiCardinal, isMobile, {
+            ${viewResize((width, mobile) =>
+              sparklineTableD3(dfiCardinal, mobile, {
                 width,
               }),
             )}
@@ -180,8 +197,3 @@ const chartView =
   ${chartView}
 </div>
 
-<!-- sidebar -->
-
-<div>
-    ${sidebar()}
-</div>

@@ -1,34 +1,167 @@
+# dfiFull: long table, one row per country x indicator x year -----------------
+# Source: Internet Accountability Index workbook V3.0 (sheets 2020-2026,
+# header in rows 1-3, data from row 4). Output: CSV on stdout.
+# Output columns and order are unchanged from the previous version.
+
 library(dplyr)
 library(tidyr)
 library(readr)
 library(readxl)
 library(stringr)
-library(googlesheets4)
 library(purrr)
+library(here)
+
+# site short names, keyed by ISO3 (the workbook keeps the long names)
+source(here("src", "data", "country_names.R"), encoding = "UTF-8")
+
+# CONFIG ----------------------------------------------------------------------
+
+# single source of truth: committed workbook, no network
+DFI_XLSX <- here("src", "data", "Internet-Accountability-Index-V3.0.xlsx")
+# provenance of annual values (published vs carried/backdated); separate file
+# so the index workbook keeps its structure. See its Readme sheet.
+DFI_PROV <- here("src", "data", "Internet-Accountability-Index-Provenance.xlsx")
+stopifnot(
+    "Index workbook not found" = file.exists(DFI_XLSX),
+    "Provenance workbook not found" = file.exists(DFI_PROV)
+)
+
+# READ HELPERS ----------------------------------------------------------------
+
+# everything as text, "NA" and empty cells -> NA; converted to numeric later
+read_dfi <- function(sheet, skip = 0) {
+    read_excel(
+        DFI_XLSX,
+        sheet = sheet, skip = skip,
+        col_types = "text", na = c("", "NA")
+    )
+}
+
+# all four-digit sheet names = data years (no hardcoded year vector)
+dfi_years <- function() {
+    sheets <- excel_sheets(DFI_XLSX)
+    sort(sheets[str_detect(sheets, "^\\d{4}$")])
+}
+
+# stop early if the sheet layout is not the one this script was written for
+check_schema <- function(df, sheet) {
+    needed <- c("Countries", "ISO3_CODE", "Total Index Score")
+    n_ind <- sum(str_detect(names(df), "^Indicator \\d+-\\d+"))
+    n_tot <- sum(str_detect(names(df), "^Total\\.\\.\\."))
+    if (!all(needed %in% names(df)) || n_ind != 12 || n_tot != 4) {
+        stop(sprintf(
+            "Sheet %s: unexpected layout (%d indicator cols, %d Total cols, missing: %s)",
+            sheet, n_ind, n_tot, paste(setdiff(needed, names(df)), collapse = ", ")
+        ))
+    }
+    invisible(df)
+}
+
+years <- dfi_years()
+stopifnot(length(years) >= 1)
+latest_sheet <- max(years)
+
+# PROVENANCE ------------------------------------------------------------------
+
+prov_ind <- read_excel(
+    DFI_PROV,
+    sheet = "Indicators",
+    col_types = c("text", "numeric", "text", "text", "numeric", "text")
+)
+prov_exc <- read_excel(
+    DFI_PROV,
+    sheet = "Exceptions",
+    col_types = c("text", "numeric", "text", "numeric", "text", "numeric", "text")
+) %>%
+    select(commitment_num, year, status, edition_year)
+
+stopifnot(
+    nrow(prov_ind) == 12,
+    setequal(prov_ind$commitment_num, 1:12),
+    !anyNA(prov_ind$reference_lag)
+)
+
+# defaults: every indicator x year is "actual", published in its own edition
+build_prov <- function(years) {
+    expand_grid(commitment_num = prov_ind$commitment_num, year = as.numeric(years)) %>%
+        left_join(select(prov_ind, commitment_num, reference_lag), by = "commitment_num") %>%
+        left_join(prov_exc, by = c("commitment_num", "year")) %>%
+        mutate(
+            listed = !is.na(status),
+            value_status = coalesce(status, "actual"),
+            edition_year = coalesce(edition_year, year),
+            reference_year = edition_year - reference_lag
+        ) %>%
+        select(commitment_num, year, listed, value_status, edition_year, reference_year)
+}
+prov <- build_prov(years)
+
+# errors stop the build; soft checks go to stderr (stdout carries the CSV)
+check_provenance <- function(df, prov) {
+    stopifnot(
+        all(prov_exc$status %in% c("carried", "backdated", "actual")),
+        !anyDuplicated(prov_exc[c("commitment_num", "year")]),
+        # typo in year or commitment_num
+        nrow(anti_join(prov_exc, prov, by = c("commitment_num", "year"))) == 0,
+        !anyNA(prov_exc$edition_year[prov_exc$status %in% c("carried", "backdated")])
+    )
+    v <- df %>%
+        select(ISO3_CODE, commitment_num, year, value) %>%
+        left_join(prov, by = c("commitment_num", "year"))
+    show <- function(x) paste(capture.output(print(as.data.frame(x))), collapse = "\n")
+
+    # 1. every listed exception has values in the workbook
+    no_val <- v %>%
+        filter(listed) %>%
+        group_by(commitment_num, year) %>%
+        summarise(n_val = sum(!is.na(value)), .groups = "drop") %>%
+        filter(n_val == 0)
+    if (nrow(no_val)) stop("Provenance: exception without values\n", show(no_val))
+
+    # 2. same indicator + same edition_year => identical values per country
+    bad_ed <- v %>%
+        group_by(commitment_num, edition_year, ISO3_CODE) %>%
+        summarise(n_vals = n_distinct(value), .groups = "drop") %>%
+        filter(n_vals > 1) %>%
+        distinct(commitment_num, edition_year)
+    if (nrow(bad_ed)) stop("Provenance: values differ within one edition\n", show(bad_ed))
+
+    # 3. unlisted year (nearly) identical to the previous year looks carried forward
+    prior <- v %>%
+        select(ISO3_CODE, commitment_num, year, prior_value = value, prior_edition = edition_year) %>%
+        mutate(year = year + 1)
+    dup <- v %>%
+        filter(!listed) %>%
+        inner_join(prior, by = c("ISO3_CODE", "commitment_num", "year")) %>%
+        filter(prior_edition != edition_year, !is.na(value), !is.na(prior_value)) %>%
+        group_by(commitment_num, year) %>%
+        summarise(share_same = mean(value == prior_value), .groups = "drop")
+    if (any(dup$share_same >= 0.99)) {
+        stop(
+            "Provenance: looks carried forward, add to Exceptions (or list as 'actual' if confirmed)\n",
+            show(filter(dup, share_same >= 0.99))
+        )
+    }
+    if (any(dup$share_same >= 0.95)) {
+        message(
+            "Provenance warning: >=95% equal to previous year:\n",
+            show(filter(dup, share_same >= 0.95))
+        )
+    }
+    invisible(TRUE)
+}
 
 # READ ALL DATA FILES ---------------------------------------------------------
-
-# Skip authentication for public/link-shareable sheets
-gs4_deauth() # 2026-06-01
-
-# Your Google Sheet ID (extracted from URL)
-sheet_id <- "15_2sax_UIxuyDnvFvwQD3ZKi-h5IyzDxZCxXwwR-9xA"
-
-# Define years to process
-years <- c("2020", "2021", "2022", "2023", "2024", "2025")
 
 # Function to read and process a single year
 read_year <- function(year_sheet) {
     # Read the data
-    df <- read_sheet(
-        sheet_id,
-        sheet = year_sheet,
-        skip = 2,
-        col_types = "c" # Read everything as character first, then convert
-    )
+    df_raw <- read_dfi(year_sheet, skip = 2)
+    check_schema(df_raw, year_sheet)
 
-    # Read indicators (just once from 2025 sheet since they're the same)
-    # We'll do this outside the function
+    df <- df_raw %>%
+        # the workbook has formatted-but-empty rows below the data
+        filter(!is.na(Countries), !is.na(ISO3_CODE))
 
     df_long <- df %>%
         select(Countries:`Total Index Score`, -contains("Total...")) %>%
@@ -63,24 +196,22 @@ read_year <- function(year_sheet) {
             commitment_num = as.numeric(str_sub(commitment_num, 1, 2))
         ) %>%
         # detect not enough data comments
+        # (sheet says "not enough data"; match case-insensitively, keep the
+        # label as the front end has always received it)
         mutate(
-            note = ifelse(
-                `Total Index Score` == "Not enough data",
+            note = if_else(
+                str_to_lower(str_trim(`Total Index Score`)) == "not enough data",
                 "Not enough data",
-                NA
+                NA_character_
             ),
-            `Total Index Score` = ifelse(
-                `Total Index Score` == "Not enough data",
-                NA,
-                as.numeric(`Total Index Score`)
-            ),
+            `Total Index Score` = suppressWarnings(as.numeric(`Total Index Score`)),
             # slice groups
             group = cut(`Total Index Score`,
-                breaks = c(-Inf, 50, 65, 79, Inf),
+                breaks = c(-Inf, 50, 65, 80, Inf), right = FALSE, # bands per methodology.md: 0-49 / 50-64 / 65-79 / 80-100
                 labels = c("Off track", "Catching up", "On track", "Leading")
             ),
             group_value = cut(value,
-                breaks = c(-Inf, 50, 65, 79, Inf),
+                breaks = c(-Inf, 50, 65, 80, Inf), right = FALSE, # bands per methodology.md: 0-49 / 50-64 / 65-79 / 80-100
                 labels = c("Off track", "Catching up", "On track", "Leading")
             ),
             # Add year column
@@ -90,29 +221,37 @@ read_year <- function(year_sheet) {
     return(df_long)
 }
 
-# Read indicators and cardinals from 2025 sheet (structure should be same across years)
-indicators <- read_sheet(
-    sheet_id,
-    sheet = "2025",
-    col_types = "c" # Read everything as character first, then convert
-) %>%
+# Read indicators and cardinals from the LATEST sheet
+# (V3.0: identical headers on all sheets, indicator set applies to every year)
+indicators <- read_dfi(latest_sheet) %>%
     slice(1) %>%
     select(3:5, 7:9, 11:13, 15:17) %>%
     pivot_longer(1:12) %>%
     pull(value)
 
-cardinals <- read_sheet(
-    sheet_id,
-    sheet = "2025", na = "NA"
-) %>%
+cardinals <- read_dfi(latest_sheet) %>%
     names() %>%
     tibble() %>%
     rename(name = 1) %>%
     filter(!str_detect(name, "\\.")) %>%
     pull()
 
+stopifnot(length(indicators) == 12, !anyNA(indicators), length(cardinals) == 4)
+
+# the labels come from the latest sheet; flag it if older sheets disagree
+indicators_by_year <- map(years, function(y) {
+    read_dfi(y) %>%
+        slice(1) %>%
+        select(3:5, 7:9, 11:13, 15:17) %>%
+        unlist(use.names = FALSE)
+})
+if (!all(map_lgl(indicators_by_year, ~ identical(.x, indicators)))) {
+    warning("Indicator names differ between year sheets; labels use sheet ", latest_sheet)
+}
+
 # Process all years and combine
 df_all_years <- map_dfr(years, read_year)
+check_provenance(df_all_years, prov)
 
 # CLEAN COUNTRY NAMES ---------------------------------------
 
@@ -124,7 +263,12 @@ df_rename <- df_all_years %>%
     rename(
         NAME_ENGL = Countries,
         total = `Total Index Score`,
-    )
+    ) %>%
+    # short site names (country_names.R), before the sorts below
+    mutate(NAME_ENGL = short_name(ISO3_CODE, NAME_ENGL))
+
+# jitter is random: fix the seed so the same input gives the same CSV
+set.seed(2026)
 
 dfi_clean <- df_rename %>%
     # drop values without total
@@ -177,5 +321,14 @@ dfi_clean <- df_rename %>%
     ) %>%
     ungroup() %>%
     arrange(year, NAME_ENGL, pillar_num_cardinal, commitment_num_cardinal)
+
+# provenance columns appended last: existing columns and row order unchanged
+n_rows <- nrow(dfi_clean)
+dfi_clean <- dfi_clean %>%
+    left_join(
+        select(prov, commitment_num, year, value_status, edition_year, reference_year),
+        by = c("commitment_num", "year")
+    )
+stopifnot(nrow(dfi_clean) == n_rows, !anyNA(dfi_clean$value_status))
 
 cat(format_csv(dfi_clean))

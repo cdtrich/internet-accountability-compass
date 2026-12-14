@@ -1,17 +1,28 @@
 import { FileAttachment } from "observablehq:stdlib";
+import { basePath } from "./basePath.js";
 
+// Tiles = the three latest posts on /perspectives, newest first. Images are the
+// same files as the posts' hero images in src/perspectives.md.
+const fragmentingImage = await FileAttachment(
+  "../img/sebastian-schuster-J2oTWo3m018-unsplash.jpg",
+).url();
 const wsisImage = await FileAttachment(
-  "../img/perspectives_entry4_wsis.jpg",
+  "../img/matt-reiter-QcS3_Zh0rx8-unsplash.jpg",
+).url();
+const chartingImage = await FileAttachment(
+  "../img/johnny-appleseed-f2krpIYBrJc-unsplash.jpg",
 ).url();
 
 export function featuredPreview() {
-  const basePath = window.location.pathname.includes(
-    "/internet-accountability-compass",
-  )
-    ? "/internet-accountability-compass"
-    : "";
-
   const posts = [
+    {
+      title:
+        "Promises Broken, Promises Kept: Fragmenting Internet Accountability in 2026",
+      slug: "promises-broken-promises-kept-fragmenting-internet-accountability-in-2026",
+      image: fragmentingImage,
+      date: "14 December 2026",
+      author: "Patryk Pawlak and Nils Berglund",
+    },
     {
       title:
         "Using the Internet Accountability Compass to explore WSIS and GDC implementation",
@@ -23,17 +34,9 @@ export function featuredPreview() {
     {
       title: "Charting a Way for Stronger Internet Accountability",
       slug: "charting-a-way-for-stronger-internet-accountability",
-      image: "https://picsum.photos/seed/charting/640/340",
+      image: chartingImage,
       date: "27 May 2026",
       author: "Patryk Pawlak",
-    },
-    {
-      title:
-        "From Promises to Practice: The Real Test of Global Digital Cooperation",
-      slug: "from-promises-to-practice-the-real-test-of-global-digital-cooperation",
-      image: "https://picsum.photos/seed/cooperation/640/340",
-      date: "27 April 2026",
-      author: "Patryk Pawlak and Nils Berglund",
     },
   ];
 

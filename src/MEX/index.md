@@ -13,12 +13,6 @@ theme: air
 <link rel="stylesheet" href="../style.css">
 <link rel="stylesheet" href="../modeToggle.css">
 <!-- <link rel="stylesheet" href="../toggleSwitch.css"> -->
-<!-- sidebar -->
-<link
-  rel="stylesheet"
-  href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
-/>
-<link rel="stylesheet" href="../sidebar.css" />
 <link rel="stylesheet" href="../custom-legend.css" />
 </head>
 
@@ -26,15 +20,14 @@ theme: air
 
 ```js
 import { straightPlotD3 } from "../components/straightPlotD3.js";
-import { polarCountryD3 } from "../components/polarCountryD3.js";
-import { sources } from "../components/sources.js";
+// v3 polar bars; to switch back: import { polarCountryD3 } from "../components/polarCountryD3.js";
+import { polarCountryBarsD3 } from "../components/polarBarsD3.js";
 import { onlyUnique } from "../components/onlyUnique.js";
-import { sidebar } from "../components/sidebar.js";
 import { pillarTextShort } from "../components/pillarTextShort.js";
-import { viewofSourcesLegend } from "../components/sourcesLegend.js";
 import { pillarSparklineD3 } from "../components/pillarSparklineD3.js";
 import { indicatorHistorical } from "../components/indicatorHistorical.js";
 import { modeToggle } from "../components/modeToggle.js";
+import { statusLegend } from "../components/statusLegend.js";
 ```
 
 <!-- Get country from ISO3 code -->
@@ -56,10 +49,6 @@ const isMobile = Generators.observe((notify) => {
 
 ```js
 const dfiCardinal = FileAttachment("../data/dfiCardinal.csv").csv({
-  typed: true,
-});
-
-const sourcesParse = FileAttachment("../data/sources.csv").csv({
   typed: true,
 });
 
@@ -103,22 +92,6 @@ const dfiCardinalCountry = dfiCardinal.filter(
 ```js
 const total = dfiCountry ? Math.round(dfiCountry.total) : 0;
 const group = dfiCountry ? dfiCountry.group : "";
-```
-
-<!-- only unique sources, and filtered by country -->
-
-```js
-const sourcesData = sourcesParse
-  .filter((d) => d.NAME_ENGL === country)
-  .filter(
-    (d, index, self) =>
-      index ===
-      self.findIndex(
-        (item) =>
-          (item.url || `${item.title}|${item.publisher}`) ===
-          (d.url || `${d.title}|${d.publisher}`),
-      ),
-  );
 ```
 
 <div class="hero">
@@ -166,7 +139,7 @@ var commitmentUnique = commitments.filter(onlyUnique);
     </div>
 
   <div class="card grid-col-2">
-        ${resize((width) => polarCountryD3(dfiFull, country, {width}))}
+        ${resize((width) => polarCountryBarsD3(dfiFull, country, {width}))}
     </div>
 
 </div>
@@ -175,14 +148,27 @@ var commitmentUnique = commitments.filter(onlyUnique);
 <!-- View toggle -->
 
 ```js
+// Labels from the data years (latestYear: defined above). The second view shows
+// the whole series (sparklines, indicator histories), hence "Trend", not "Change"
+const firstYear = d3.min(dfiFull, (d) => d.year);
 const viewMode = view(
   modeToggle({
-    label1: "Latest",
-    label2: "Historical",
+    label1: `${latestYear} score`,
+    label2: `Trend ${firstYear}–${latestYear}`,
     value1: "latest",
     value2: "historical",
     initial: "latest",
   }),
+);
+```
+
+```js
+// provenance legend for the indicator charts; in the latest-year view an empty fragment,
+// which clears the legend and leaves an empty block (no space)
+display(
+  viewMode === "historical"
+    ? statusLegend()
+    : document.createDocumentFragment(),
 );
 ```
 
@@ -477,33 +463,3 @@ if (viewMode === "latest") {
 ```
 
 <div class="chart-breakout">${pillar3Content}</div>
-
-<!-- sources -->
-
-```js
-var resourcesHeading = sourcesData.length === 0 ? "" : "Resources";
-```
-
-<h1>${resourcesHeading}</h1>
-
-```js
-const selectSourceType = view(viewofSourcesLegend(null));
-```
-
-```js
-const sourcesFiltered =
-  selectSourceType === null
-    ? sourcesData
-    : sourcesData.filter(
-        (d) => d.type.replace(/^[⌕¶⚑]\s*/, "") === selectSourceType,
-      );
-sources(sourcesFiltered);
-```
-
-<div id="sources-section"></div>
-
-<!-- sidebar -->
-
-<div>
-    ${sidebar()}
-</div>

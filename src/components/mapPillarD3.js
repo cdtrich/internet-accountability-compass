@@ -1,7 +1,21 @@
 import * as d3 from "npm:d3";
 import colorScales from "./scales.js";
 import { basePath } from "./basePath.js";
-import { legendGridSize, renderSwatchLegend } from "./mapLegend.js";
+import {
+  legendGridSize,
+  renderSwatchLegend,
+  changeKeyRows,
+  changeKeySize,
+  renderChangeKey,
+} from "./mapLegend.js";
+import {
+  noData,
+  decline,
+  noChange,
+  ink,
+  formatChange,
+} from "./tokens.js";
+import { tooltipHTML } from "./tooltipHTML.js";
 
 /**
  * D3 Map with Zoom/Pan
@@ -130,7 +144,7 @@ export function mapPillarD3(world, coast, data, selectedPillar, options = {}) {
         .attr("text-anchor", "middle")
         .style("font-size", "10px")
         .style("font-weight", "bold")
-        .attr("fill", dotColor)
+        .attr("fill", ink)
         .text(`${Math.round(d.value)}`);
 
       // Year label below (only first and last)
@@ -159,22 +173,17 @@ export function mapPillarD3(world, coast, data, selectedPillar, options = {}) {
   const latestYear = d3.max(data, (d) => d.year);
   const previousYear = latestYear - 1;
 
-  // Opacity scale for historical mode
-  const opacityScale = d3
-    .scaleSymlog()
-    .domain([0, 10])
-    .range([0.2, 1])
-    .clamp(true);
-
   // Change colors for historical mode
   const pillarColor = fillScale.getColor(selectedPillar);
   const changeColors = {
     positive: pillarColor, // Pillar color for improvements
-    negative: "#FDE74C", // Yellow for declines
-    zero: "#555555", // Gray for no change
+    negative: decline,
+    zero: noChange,
   };
 
   let worldWithData, legendData;
+  // Historical mode only: stepped Decrease/Increase key above the swatch grid
+  let changeKey = null;
 
   if (mode === "historical") {
     // Historical mode: show year-over-year change
@@ -193,7 +202,11 @@ export function mapPillarD3(world, coast, data, selectedPillar, options = {}) {
     const changesData = latestData.map((current) => {
       const prevValue = previousMap.get(current.ISO3_CODE);
       const change =
-        prevValue && current.value !== "NA" && prevValue !== "NA"
+        // explicit check: a previous value of 0 is a real score, not missing
+        prevValue != null &&
+        prevValue !== "NA" &&
+        current.value !== "NA" &&
+        !isNaN(prevValue)
           ? current.value - prevValue
           : null;
 
@@ -212,11 +225,12 @@ export function mapPillarD3(world, coast, data, selectedPillar, options = {}) {
         : feature;
     });
 
-    legendData = [
-      { label: "Decrease", color: changeColors.negative },
-      { label: "No change", color: "#55555520", strokeWidth: 1 },
-      { label: "Increase", color: changeColors.positive },
-    ];
+    changeKey = changeKeyRows(
+      changeColors.negative,
+      changeColors.positive,
+      fillScale.changeOpacity,
+    );
+    legendData = [{ label: "No change", color: changeColors.zero }];
   } else {
     // Latest mode: show current categories
     const filteredData = data.filter(
@@ -254,26 +268,25 @@ export function mapPillarD3(world, coast, data, selectedPillar, options = {}) {
     ];
   }
 
-  // Append the hatch-pattern entries so they lay out as part of the same
-  // legend grid rather than as hand-positioned extras
+  // Append the no-value hatch entry so it lays out as part of the same
+  // legend grid rather than as a hand-positioned extra. Latest: every pillar
+  // row without a value is flagged "Partial data" (methodology rule 2: a
+  // pillar score needs all three indicators). Historical: no change value.
   legendData = [
     ...legendData,
     {
-      label: "Not enough data",
-      color: "#ddd",
+      label: mode === "historical" ? "Not enough data" : "Partial data",
+      color: noData,
       pattern: "url(#white-diagonal-lines-map-ned)",
-    },
-    {
-      label: "Partial data",
-      color: "#111",
-      pattern: "url(#white-diagonal-lines-map)",
     },
   ];
 
   // Reserve space below the map for the legend — sized to its actual content
   // height (plus a small gap above and margin below) so it always has room
   // and never overlaps or overflows, regardless of the map's aspect ratio
-  const legendGrid = legendGridSize(legendData.length);
+  const legendGrid = changeKey
+    ? changeKeySize(changeKey, legendData.length)
+    : legendGridSize(legendData.length);
   const legendContentHeight = legendGrid.height + 40;
   const legendAreaHeight = legendContentHeight + 40;
   const totalHeight = height + legendAreaHeight;
@@ -288,22 +301,7 @@ export function mapPillarD3(world, coast, data, selectedPillar, options = {}) {
 
   const defs = svg.append("defs");
 
-  // Partial data pattern: rotate(45)
-  defs
-    .append("pattern")
-    .attr("id", "white-diagonal-lines-map")
-    .attr("patternUnits", "userSpaceOnUse")
-    .attr("width", 4.2425)
-    .attr("height", 4.2425)
-    .attr("patternTransform", "rotate(45)")
-    .append("rect")
-    .attr("x", 0)
-    .attr("y", 0)
-    .attr("width", 1.5)
-    .attr("height", 4.2425)
-    .attr("fill", "white");
-
-  // Not enough data pattern: rotate(-45)
+  // No-value hatch pattern: rotate(-45)
   defs
     .append("pattern")
     .attr("id", "white-diagonal-lines-map-ned")
@@ -366,14 +364,14 @@ export function mapPillarD3(world, coast, data, selectedPillar, options = {}) {
     .attr("fill", (d) => {
       if (mode === "historical") {
         if (d.properties.change === null || d.properties.change === undefined)
-          return d.properties.value !== undefined ? "#ddd" : "#fff";
+          return d.properties.value !== undefined ? noData : "#fff";
         const change = d.properties.change;
         if (change > 0) return changeColors.positive;
         if (change < 0) return changeColors.negative;
         return changeColors.zero;
       } else {
         if (d.properties.value !== undefined && isNaN(d.properties.value))
-          return "#ddd";
+          return noData;
         if (d.properties.value === undefined) return "#fff";
         return fillScale.getOrdinalCategoryScale(d.properties.pillar_txt)(
           d.properties.group_value,
@@ -386,7 +384,7 @@ export function mapPillarD3(world, coast, data, selectedPillar, options = {}) {
         d.properties.change !== null &&
         d.properties.change !== undefined
       ) {
-        return opacityScale(Math.abs(d.properties.change));
+        return fillScale.changeOpacity(d.properties.change);
       }
       return 1;
     })
@@ -399,7 +397,7 @@ export function mapPillarD3(world, coast, data, selectedPillar, options = {}) {
       }
     });
 
-  // Not enough data overlay — grey base already set in fill
+  // No-value overlay (one hatch, both modes) — grey base already set in fill
   // latest: in dataset but no score; historical: in dataset but no prior-year value
   countries
     .filter((d) =>
@@ -411,15 +409,6 @@ export function mapPillarD3(world, coast, data, selectedPillar, options = {}) {
     .append("path")
     .attr("d", path)
     .attr("fill", "url(#white-diagonal-lines-map-ned)")
-    .attr("stroke", "none")
-    .style("pointer-events", "none");
-
-  // Partial data overlay — white hatch on top of category/change fill (both modes)
-  countries
-    .filter((d) => d.properties.ned === "Partial data")
-    .append("path")
-    .attr("d", path)
-    .attr("fill", "url(#white-diagonal-lines-map)")
     .attr("stroke", "none")
     .style("pointer-events", "none");
 
@@ -470,10 +459,6 @@ export function mapPillarD3(world, coast, data, selectedPillar, options = {}) {
           ? d.properties.change !== null && d.properties.change !== undefined
           : !isNaN(d.properties.value);
 
-      const partialNote =
-        // d.properties.note === " (partial data)" ? " (partial data)" : "";
-        d.properties.ned === "not enough data" ? " (partial data)" : "";
-
       // Get color for sparkline based on mode
       let categoryColor;
       if (mode === "historical" && hasData) {
@@ -500,26 +485,36 @@ export function mapPillarD3(world, coast, data, selectedPillar, options = {}) {
           )
         : "";
 
+      const noData = tooltipHTML({
+        title: d.properties.NAME_ENGL,
+        notes: [
+          mode === "latest" && d.properties.ned === "Partial data"
+            ? "Partial data"
+            : "Not enough data",
+        ],
+      });
+
       let tooltipContent;
       if (mode === "historical") {
-        if (hasData) {
-          const change = d.properties.change;
-          const changeSign = change > 0 ? "+" : "";
-          tooltipContent = `<strong style="font-size: 20px; color: ${categoryColor};">
-            ${changeSign}${Math.round(change)}
-          </strong><br>
-          <strong>${d.properties.NAME_ENGL}</strong><br>
-          <span style="font-size: 11px; color: #000;">Change in <br>${d.properties.pillar_txt} score <br>(2024→2025)</span><br>
-          ${sparklineHTML}`;
-        } else {
-          tooltipContent = `<strong>${d.properties.NAME_ENGL}</strong><br><span style="font-size: 11px; color: #666;">Not enough data</span>`;
-        }
+        tooltipContent = hasData
+          ? tooltipHTML({
+              value: formatChange(d.properties.change),
+              kind: "change",
+              title: d.properties.NAME_ENGL,
+              notes: [
+                `Change in ${d.properties.pillar_txt} score (${previousYear}→${latestYear})`,
+              ],
+              extra: sparklineHTML,
+            })
+          : noData;
       } else {
         tooltipContent = hasData
-          ? `<strong style="font-size: 42px; font-weight: bold; color: ${categoryColor}; margin-top: 0px; margin-bottom: 8px;">
-          ${Math.round(d.properties.value)}</strong> <strong>${d.properties.NAME_ENGL}</strong> (${d.properties.group_value})<br>
-          ${partialNote}`
-          : `<strong>${d.properties.NAME_ENGL}</strong><br><span style="font-size: 11px; color: #666;">Not enough data</span>`;
+          ? tooltipHTML({
+              value: Math.round(d.properties.value),
+              title: d.properties.NAME_ENGL,
+              context: [d.properties.group_value],
+            })
+          : noData;
       }
 
       tooltip.style("visibility", "visible").html(tooltipContent);
@@ -651,7 +646,8 @@ export function mapPillarD3(world, coast, data, selectedPillar, options = {}) {
     .attr("fill", "#ffffff80")
     .attr("rx", 4);
 
-  renderSwatchLegend(legend, legendData);
+  if (changeKey) renderChangeKey(legend, changeKey, legendData);
+  else renderSwatchLegend(legend, legendData);
 
   // Scroll hint overlay - small box at bottom
   const overlayDiv = document.createElement("div");
@@ -669,18 +665,6 @@ export function mapPillarD3(world, coast, data, selectedPillar, options = {}) {
   display: none;
   pointer-events: none;
   z-index: 10;
-`;
-
-  const messageDiv = overlayDiv.querySelector(".map-scroll-message");
-  messageDiv.style.cssText = `
-  background: rgba(255, 255, 255, 0.95);
-  padding: 8px 16px;
-  border-radius: 4px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-  font-size: 12px;
-  font-weight: 500;
-  color: #666;
-  border: 1px solid #ddd;
 `;
 
   // Wrap SVG in container

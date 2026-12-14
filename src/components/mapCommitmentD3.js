@@ -1,7 +1,17 @@
 import * as d3 from "npm:d3";
 import colorScales from "./scales.js";
 import { basePath } from "./basePath.js";
-import { legendGridSize, renderSwatchLegend } from "./mapLegend.js";
+import { changeKeyRows, changeKeySize, renderChangeKey } from "./mapLegend.js";
+import {
+  noData,
+  decline,
+  noChange,
+  ink,
+  swatchOutline,
+  bandBreaks,
+  formatChange,
+} from "./tokens.js";
+import { tooltipHTML } from "./tooltipHTML.js";
 
 /**
  * D3 Map for Commitment-level data
@@ -135,7 +145,7 @@ export function mapCommitmentD3(
         .attr("text-anchor", "middle")
         .style("font-size", "10px")
         .style("font-weight", "bold")
-        .attr("fill", color)
+        .attr("fill", ink)
         .text(`${Math.round(d.value)}`);
 
       // Year label below (only first and last)
@@ -164,24 +174,18 @@ export function mapCommitmentD3(
   const latestYear = d3.max(data, (d) => d.year);
   const previousYear = latestYear - 1;
 
-  // Opacity scale for historical mode
-  const opacityScale = d3
-    .scaleLinear()
-    .domain([0, 20])
-    .range([0.2, 1])
-    .clamp(true);
-
   // Change colors for historical mode
   const changeColors = {
     positive: pillarColor, // Pillar color for improvements
-    negative: "#FDE74C", // Yellow for declines
-    zero: "#555555", // Gray for no change
+    negative: decline,
+    zero: noChange,
   };
 
   let worldWithData;
-  // Historical mode uses a discrete swatch legend (set below); latest mode
-  // uses a gradient bar legend instead, so legendData stays undefined for it
-  let legendData;
+  // Historical mode uses a stepped change key plus a small swatch grid (set
+  // below); latest mode uses a gradient bar legend instead, so both stay
+  // undefined for it
+  let legendData, changeKey;
 
   if (mode === "historical") {
     // Historical mode: show year-over-year change
@@ -204,7 +208,11 @@ export function mapCommitmentD3(
     const changesData = latestData.map((current) => {
       const prevValue = previousMap.get(current.ISO3_CODE);
       const change =
-        prevValue && current.value !== "NA" && prevValue !== "NA"
+        // explicit check: a previous value of 0 is a real score, not missing
+        prevValue != null &&
+        prevValue !== "NA" &&
+        current.value !== "NA" &&
+        !isNaN(prevValue)
           ? current.value - prevValue
           : null;
 
@@ -223,13 +231,16 @@ export function mapCommitmentD3(
         : feature;
     });
 
+    changeKey = changeKeyRows(
+      changeColors.negative,
+      changeColors.positive,
+      fillScale.changeOpacity,
+    );
     legendData = [
-      { label: "Decrease", color: changeColors.negative },
-      { label: "No change", color: "#55555520", strokeWidth: 1 },
-      { label: "Increase", color: changeColors.positive },
+      { label: "No change", color: changeColors.zero },
       {
         label: "Not enough data",
-        color: "#ddd",
+        color: noData,
         pattern: "url(#white-diagonal-lines-commitment)",
       },
     ];
@@ -261,10 +272,10 @@ export function mapCommitmentD3(
   }
 
   // Reserve space below the map for the legend — sized to whichever legend
-  // layout this mode uses (historical: swatch grid; latest: gradient bar) so
+  // layout this mode uses (historical: change key; latest: gradient bar) so
   // it always has room regardless of mode or the map's aspect ratio
   const legendGrid =
-    mode === "historical" ? legendGridSize(legendData.length) : null;
+    mode === "historical" ? changeKeySize(changeKey, legendData.length) : null;
   const legendContentHeight =
     mode === "historical" ? legendGrid.height + 40 : 115;
   const legendAreaHeight = legendContentHeight + 40;
@@ -313,11 +324,9 @@ export function mapCommitmentD3(
 
   const path = d3.geoPath(projection);
 
-  // Color scale - gradient from light to pillar color
-  const colorScale = d3
-    .scaleSequential()
-    .domain([0, 100])
-    .interpolator(d3.interpolate("#f0f0f0", pillarColor));
+  // Color scale (latest mode) - continuous version of the bin ramp, so the
+  // commitment map reads in the same colours as the binned pillar map
+  const colorScale = fillScale.getContinuousBinScale();
 
   // Zoom behavior - only zoom with Ctrl/Cmd + scroll
   const zoom = d3
@@ -348,14 +357,14 @@ export function mapCommitmentD3(
     .attr("fill", (d) => {
       if (mode === "historical") {
         if (d.properties.change === null || d.properties.change === undefined)
-          return d.properties.value !== undefined ? "#ddd" : "#fff";
+          return d.properties.value !== undefined ? noData : "#fff";
         const change = d.properties.change;
         if (change > 0) return changeColors.positive;
         if (change < 0) return changeColors.negative;
         return changeColors.zero;
       } else {
         if (d.properties.value !== undefined && isNaN(d.properties.value))
-          return "#ddd";
+          return noData;
         if (d.properties.value === undefined) return "#fff";
         return colorScale(d.properties.value);
       }
@@ -366,7 +375,7 @@ export function mapCommitmentD3(
         d.properties.change !== null &&
         d.properties.change !== undefined
       ) {
-        return opacityScale(Math.abs(d.properties.change));
+        return fillScale.changeOpacity(d.properties.change);
       }
       return 1;
     })
@@ -476,27 +485,33 @@ export function mapCommitmentD3(
           )
         : "";
 
+      const noData = tooltipHTML({
+        title: d.properties.NAME_ENGL,
+        notes: ["Not enough data"],
+      });
+
       let tooltipContent;
       if (mode === "historical") {
-        if (hasData) {
-          const change = d.properties.change;
-          const changeSign = change > 0 ? "+" : "";
-          tooltipContent = `<strong style="font-size: 20px; color: ${sparklineColor};">
-            ${changeSign}${Math.round(change)}
-          </strong><br>
-          <strong>${d.properties.NAME_ENGL}</strong><br>
-          <span style="font-size: 11px; color: #000;">Change in <br>${d.properties.commitment_txt_cardinal} score <br>(2024→2025)</span><br>
-          ${sparklineHTML}`;
-        } else {
-          tooltipContent = `<strong>${d.properties.NAME_ENGL}</strong><br><span style="font-size: 11px; color: #666;">Not enough data</span>`;
-        }
+        tooltipContent = hasData
+          ? tooltipHTML({
+              value: formatChange(d.properties.change),
+              kind: "change",
+              title: d.properties.NAME_ENGL,
+              notes: [
+                `Change in ${d.properties.commitment_txt_cardinal} score (${previousYear}→${latestYear})`,
+              ],
+              extra: sparklineHTML,
+            })
+          : noData;
       } else {
         tooltipContent = hasData
-          ? `<strong style="font-size: 42px; font-weight: bold; color: ${colorScale(d.properties.value)}; margin-top: 0px; margin-bottom: 8px;">
-          ${Math.round(d.properties.value)}</strong> <strong>${d.properties.NAME_ENGL}</strong> (${d.properties.group_value})<br>
-          ${partialNote}
-          `
-          : `<strong>${d.properties.NAME_ENGL}</strong><br><span style="font-size: 11px; color: #666;">Not enough data</span>`;
+          ? tooltipHTML({
+              value: Math.round(d.properties.value),
+              title: d.properties.NAME_ENGL,
+              context: [d.properties.group_value],
+              notes: partialNote ? ["Partial data"] : [],
+            })
+          : noData;
       }
 
       tooltip.style("visibility", "visible").html(tooltipContent);
@@ -607,7 +622,7 @@ export function mapCommitmentD3(
     .text("⌂");
 
   // Legend
-  const legendWidth = 200;
+  const legendWidth = 240; // room for the 80 / 100 tick labels
   const legendHeight = 15;
 
   // Legend — centered in the reserved area below the map (20px gap above);
@@ -624,7 +639,7 @@ export function mapCommitmentD3(
     );
 
   if (mode === "historical") {
-    // Historical mode: swatch grid legend (centered, wraps to two columns)
+    // Historical mode: stepped change key + swatch grid (centered)
     const legendBg = legend
       .append("rect")
       .attr("class", "legend-background")
@@ -635,7 +650,7 @@ export function mapCommitmentD3(
       .attr("fill", "#ffffff80")
       .attr("rx", 4);
 
-    renderSwatchLegend(legend, legendData);
+    renderChangeKey(legend, changeKey, legendData);
   } else {
     // Latest mode: gradient legend
     const legendBg = legend
@@ -648,8 +663,9 @@ export function mapCommitmentD3(
       .attr("fill", "#ffffff80")
       .attr("rx", 4);
 
-    // Create gradient
-    const gradientId = `gradient-${selectedPillar.replace(/\s+/g, "-")}`;
+    // Create gradient — sampled from the same continuous bin scale as the
+    // fill (11 stops, so the Lab interpolation between bins shows)
+    const gradientId = "commitment-bin-gradient";
     const gradient = svg
       .append("defs")
       .append("linearGradient")
@@ -657,11 +673,12 @@ export function mapCommitmentD3(
       .attr("x1", "0%")
       .attr("x2", "100%");
 
-    gradient.append("stop").attr("offset", "0%").attr("stop-color", "#f0f0f0");
     gradient
-      .append("stop")
-      .attr("offset", "100%")
-      .attr("stop-color", pillarColor);
+      .selectAll("stop")
+      .data(d3.range(0, 101, 10))
+      .join("stop")
+      .attr("offset", (v) => `${v}%`)
+      .attr("stop-color", (v) => colorScale(v));
 
     // Gradient rect
     legend
@@ -669,24 +686,34 @@ export function mapCommitmentD3(
       .attr("width", legendWidth)
       .attr("height", legendHeight)
       .attr("fill", `url(#${gradientId})`)
-      .attr("stroke", "#ccc")
-      .attr("stroke-width", 1);
+      .attr("stroke", swatchOutline.stroke)
+      .attr("stroke-width", swatchOutline.strokeWidth);
 
-    // Legend labels
-    legend
-      .append("text")
-      .attr("x", 0)
-      .attr("y", legendHeight + 15)
-      .attr("font-size", 12)
-      .text("0");
+    // Ticks and labels at the scale ends and the band thresholds
+    const legendX = d3.scaleLinear().domain([0, 100]).range([0, legendWidth]);
+    const legendTicks = legend
+      .selectAll(".legend-tick")
+      .data([0, ...bandBreaks, 100])
+      .join("g")
+      .attr("class", "legend-tick")
+      .attr("transform", (v) => `translate(${legendX(v)}, 0)`);
 
-    legend
+    legendTicks
+      .append("line")
+      .attr("y1", legendHeight)
+      .attr("y2", legendHeight + 4)
+      .attr("stroke", ink)
+      .attr("stroke-width", swatchOutline.strokeWidth);
+
+    legendTicks
       .append("text")
-      .attr("x", legendWidth)
-      .attr("y", legendHeight + 15)
-      .attr("text-anchor", "end")
+      .attr("y", legendHeight + 16)
+      .attr("text-anchor", (v) =>
+        v === 0 ? "start" : v === 100 ? "end" : "middle",
+      )
       .attr("font-size", 12)
-      .text("100");
+      .attr("fill", ink)
+      .text((v) => v);
 
     legend
       .append("text")
@@ -695,6 +722,7 @@ export function mapCommitmentD3(
       .attr("text-anchor", "middle")
       .attr("font-size", 12)
       .attr("font-weight", "bold")
+      .attr("fill", ink)
       .text("Score");
 
     const nedLegendLatest = legend
@@ -735,18 +763,6 @@ export function mapCommitmentD3(
   display: none;
   pointer-events: none;
   z-index: 10;
-`;
-
-  const messageDiv = overlayDiv.querySelector(".map-scroll-message");
-  messageDiv.style.cssText = `
-  background: rgba(255, 255, 255, 0.95);
-  padding: 8px 16px;
-  border-radius: 4px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-  font-size: 12px;
-  font-weight: 500;
-  color: #666;
-  border: 1px solid #ddd;
 `;
 
   // Wrap SVG in container

@@ -1,4 +1,5 @@
 import * as d3 from "npm:d3";
+import { tooltipHTML } from "./tooltipHTML.js";
 
 /**
  * D3 Map for Sources/Resources
@@ -146,7 +147,8 @@ export function mapSourcesD3(world, coast, sourcesData, options = {}) {
     .on("click", function (event, d) {
       if (countriesWithResources.includes(d.properties.ISO3_CODE)) {
         event.stopPropagation();
-        selectedCountry = d.properties.NAME_ENGL;
+        // ISO3, not the name: geometry and sources sheet spell names differently
+        selectedCountry = d.properties.ISO3_CODE;
         updateStyles();
         window.dispatchEvent(
           new CustomEvent("map-country-selected", { detail: selectedCountry }),
@@ -160,15 +162,15 @@ export function mapSourcesD3(world, coast, sourcesData, options = {}) {
       .transition()
       .duration(200)
       .attr("opacity", (d) =>
-        !selectedCountry || d.properties.NAME_ENGL === selectedCountry
+        !selectedCountry || d.properties.ISO3_CODE === selectedCountry
           ? 1
           : 0.2,
       )
       .attr("stroke", (d) =>
-        d.properties.NAME_ENGL === selectedCountry ? "#333" : "#eee",
+        d.properties.ISO3_CODE === selectedCountry ? "#333" : "#eee",
       )
       .attr("stroke-width", (d) =>
-        d.properties.NAME_ENGL === selectedCountry ? 2 : 0.5,
+        d.properties.ISO3_CODE === selectedCountry ? 2 : 0.5,
       );
   }
 
@@ -216,10 +218,10 @@ export function mapSourcesD3(world, coast, sourcesData, options = {}) {
 
       // Build tooltip content
       const counts = d.properties;
-      const tooltipContent = `
-        <strong>${counts.NAME_ENGL}</strong><br>
-        ${selectedType}: ${counts[baseType] || 0}
-      `;
+      const tooltipContent = tooltipHTML({
+        title: counts.NAME_ENGL,
+        context: [`${selectedType}: ${counts[baseType] || 0}`],
+      });
 
       tooltip.style("visibility", "visible").html(tooltipContent);
 
@@ -237,7 +239,7 @@ export function mapSourcesD3(world, coast, sourcesData, options = {}) {
     })
     .on("mouseleave touchend", function (event, d) {
       // Reset stroke if not selected
-      if (d.properties.NAME_ENGL !== selectedCountry) {
+      if (d.properties.ISO3_CODE !== selectedCountry) {
         d3.select(this)
           .transition()
           .duration(150)
@@ -348,18 +350,6 @@ export function mapSourcesD3(world, coast, sourcesData, options = {}) {
   display: none;
   pointer-events: none;
   z-index: 10;
-`;
-
-  const messageDiv = overlayDiv.querySelector(".map-scroll-message");
-  messageDiv.style.cssText = `
-  background: rgba(255, 255, 255, 0.95);
-  padding: 8px 16px;
-  border-radius: 4px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-  font-size: 12px;
-  font-weight: 500;
-  color: #666;
-  border: 1px solid #ddd;
 `;
 
   // Append to container

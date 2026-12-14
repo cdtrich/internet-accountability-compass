@@ -6,13 +6,8 @@
 <link rel="stylesheet" href="style.css">
 <!-- <link rel="stylesheet" href="./toggleSwitch.css"> -->
 <link rel="stylesheet" href="./modeToggle.css">
-<!-- sidebar -->
-<link
-  rel="stylesheet"
-  href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
-/>
-<link rel="stylesheet" href="./sidebar.css" />
 <link rel="stylesheet" href="./custom-legend.css" />
+<link rel="stylesheet" href="./sources.css" />
 </head>
 
 <!-- back to root button -->
@@ -25,12 +20,14 @@
 
 ```js
 import colorScales from "./components/scales.js";
+import { decline, noChange as noChangeColor, ink } from "./components/tokens.js";
 import { onlyUnique } from "./components/onlyUnique.js";
 import { customLegend, viewofCustomLegend } from "./components/customLegend.js";
-import { sidebar } from "./components/sidebar.js";
 import { renderPillarContent } from "./components/pillarRenderer.js";
-import { sources } from "./components/sources.js";
-import { viewofSourcesLegend } from "./components/sourcesLegend.js";
+import { sourcesTable } from "./components/sourcesTable.js";
+import { sourcesFilters } from "./components/sourcesFilters.js";
+import { prepareSources, matchesKeyword } from "./components/sourcesData.js";
+import { SOURCE_CONFIG } from "./components/sourcesLegend_v2.js";
 import { mapPillarD3 } from "./components/mapPillarD3.js";
 import { mapCommitmentD3 } from "./components/mapCommitmentD3.js";
 // import { toggleSwitch } from "./components/toggleSwitch.js";
@@ -52,7 +49,7 @@ import { modeToggle } from "./components/modeToggle.js";
     <p>To interpret this progress, the Compass uses four categories to describe each country's current trajectory:
     </p>
       <ol>
-        <li><b>Off Track:</b> The country's current efforts diverge from international principles and commitments. A strategic shift is needed to align with shared goals.</li>
+        <li><b>Off track:</b> The country's current efforts diverge from international principles and commitments. A strategic shift is needed to align with shared goals.</li>
         <li><b>Catching Up:</b> The country has taken steps to align with global objectives; foundations are forming, but progress is still limited or uneven.
         </li>
         <li><b>On Track:</b> The country's policies and actions are aligned with global objectives, showing steady and measurable advancement.
@@ -145,10 +142,15 @@ const filterLegend = (domain, range) => {
 <!-- Map toggle -->
 
 ```js
+// Years from the data, so the labels follow the next data update. "score",
+// not "total score": this page shows the score of the selected direction
+const latestYear = d3.max(dfiCardinalParse, (d) => d.year);
+const previousYear = latestYear - 1;
+
 const mapMode = view(
   modeToggle({
-    label1: "Latest",
-    label2: "Historical",
+    label1: `${latestYear} score`,
+    label2: `Change ${previousYear}→${latestYear}`,
     value1: "latest",
     value2: "historical",
     initial: "latest",
@@ -170,8 +172,7 @@ const selectedPillar = view(
 <!-- key stats -->
 
 ```js
-const latestYear = d3.max(dfiCardinalParse, (d) => d.year);
-const previousYear = latestYear - 1;
+// latestYear, previousYear: defined in the map toggle cell
 
 // Create fillScale instance for color calculations
 const fillScale = colorScales();
@@ -236,9 +237,9 @@ if (mapMode === "latest") {
   const pillarColor = fillScale.getColor(selectedPillar, 100);
 
   statsData = [
-    { label: "Decrease", count: decreases, color: "#FDE74C" },
-    { label: "No change", count: noChange, color: "#afb6b5" },
-    { label: "Increase", count: increases, color: pillarColor },
+    { label: "▼ Decrease", count: decreases, color: decline },
+    { label: "No change", count: noChange, color: noChangeColor },
+    { label: "▲ Increase", count: increases, color: pillarColor },
   ];
 }
 ```
@@ -261,9 +262,9 @@ const commitments = [
 <div class="grid keystats-grid ${mapMode === 'latest' ? 'grid-cols-4' : 'grid-cols-3'}">
   ${statsData.map((stat) => html`
   <div class="card key">
-    <span class="very-big" style="color: ${stat.color};">${stat.count}</span
-    ><span style="color: ${stat.color};">countries</span>
-    <h2>${stat.label}</h2>
+    <span class="very-big" style="color: ${ink};">${stat.count}</span
+    ><span style="color: ${ink};">countries</span>
+    <h2><span style="display: inline-block; width: 0.8em; height: 0.8em; margin-right: 0.35em; vertical-align: -0.05em; background: ${stat.color}; border: 0.5px solid ${ink};"></span>${stat.label}</h2>
   </div>
   `)}
 </div>
@@ -314,26 +315,32 @@ const commitmentLegend = view(
   )}
 </div>
 
-<!-- sources section -->
+<!-- resources section -->
 
 <div class="body-text">
   <h2>Resources</h2>
 </div>
 
-<div class="body-text body-input">
-
 ```js
-const selectSourceType = view(viewofSourcesLegend("Analysis"));
+// deduplicated, normalised rows (shared with the Resources page)
+const sourcesUnique = prepareSources(sourcesData);
+const sourceCountryOptions = [
+  ...new Map(sourcesUnique.map((d) => [d.ISO3_CODE, d.NAME_ENGL])),
+]
+  .map(([value, label]) => ({ value, label }))
+  .sort((a, b) => a.label.localeCompare(b.label));
 ```
 
+<div class="body-text">
+
 ```js
-const sourceCountryUnique = [...new Set(sourcesData.map((d) => d.NAME_ENGL))];
-const selectSourceCountry = view(
-  Inputs.search(sourceCountryUnique, {
-    value: "",
-    datalist: sourceCountryUnique,
-    placeholder: "Search countries",
-    output: null,
+// no direction dropdown here: the table follows the direction selected above
+const sourceFilters = view(
+  sourcesFilters({
+    countries: sourceCountryOptions,
+    directions: [],
+    types: SOURCE_CONFIG.map((c) => c.fullType),
+    hide: ["direction"],
   }),
 );
 ```
@@ -341,37 +348,17 @@ const selectSourceCountry = view(
 </div>
 
 ```js
-// remove duplicate sources
-const sourcesDataUnique = sourcesData.filter(
-  (d, index, self) =>
-    index ===
-    self.findIndex(
-      (item) => item.NAME_ENGL === d.NAME_ENGL && (item.url || `${item.title}|${item.publisher}`) === (d.url || `${d.title}|${d.publisher}`),
-    ),
+const sourceQuery = sourceFilters.keyword.trim().toLowerCase();
+const sourceRows = sourcesUnique.filter(
+  (d) =>
+    d.pillar_txt === selectedPillar &&
+    (!sourceFilters.country || d.ISO3_CODE === sourceFilters.country) &&
+    (!sourceFilters.type || d.type === sourceFilters.type) &&
+    matchesKeyword(d, sourceQuery),
 );
-// filter by pillar
-const sourcesDataPillar = sourcesDataUnique.filter(
-  (d) => d.pillar_txt === selectedPillar,
-);
-// filter by input
-const sourcesDataFiltered = sourcesDataPillar.filter((d) => {
-  const normalizedType = d.type.replace(/^[⌕¶⚑]\s*/, "");
-  const typeMatch = normalizedType === selectSourceType;
-  const countryMatch =
-    !selectSourceCountry ||
-    selectSourceCountry.length === 0 ||
-    selectSourceCountry.includes(d.NAME_ENGL);
-  return typeMatch && countryMatch;
-});
-
-sources(sourcesDataFiltered);
 ```
 
 <div class="body-text">
-  <div id="sources-section"></div>
-</div>
-
-<!-- sidebar -->
-<div>
-    ${sidebar()}
+  <p class="src-count">${sourceRows.length} resources</p>
+  ${sourcesTable(sourceRows)}
 </div>

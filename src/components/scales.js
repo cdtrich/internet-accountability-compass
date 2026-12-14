@@ -1,4 +1,12 @@
 import * as d3 from "npm:d3";
+import {
+  binLabels,
+  binColors,
+  bandMidpoints,
+  noData,
+  historicalOpacityFloor,
+  changeDomainMax,
+} from "./tokens.js";
 
 const colorScales = () => {
   // Discrete (Categorical) Color Scale
@@ -34,35 +42,32 @@ const colorScales = () => {
     );
   };
 
-  // Function to get ordinal category-based scale
-  const getOrdinalCategoryScale = (category) => {
-    const baseColorMap = {
-      "Connectivity and infrastructure": "#962c8c",
-      "Rights and freedoms": "#643291",
-      "Responsibility and sustainability": "#034ea2",
-      "Trust and resilience": "#3c4099",
-      "Total score": "#007162ff",
-    };
+  // Ordinal score-bin scale: the four fixed bin colours from tokens.js in
+  // both Total and pillar mode. `category` is still accepted so existing
+  // callers keep working, but it no longer changes the colours.
+  const getOrdinalCategoryScale = (_category) =>
+    d3.scaleOrdinal().domain(binLabels).range(binColors).unknown(noData);
 
-    const baseHex = baseColorMap[category];
-    const baseColor = d3.color(baseHex);
-    const tintColor = baseColor
-      ? d3.interpolateRgb("#ffffff", baseHex)(0.5)
-      : "#cccccc";
+  // Continuous version of the bin ramp for 0-100 scores: the bin colours sit
+  // at the band midpoints and blend in Lab space between them
+  const getContinuousBinScale = () =>
+    d3
+      .scaleLinear()
+      .domain(bandMidpoints)
+      .range(binColors)
+      .interpolate(d3.interpolateLab)
+      .clamp(true);
 
-    // Special case for "Total score" - use custom color for "On track"
-    if (category === "Total score") {
-      return d3
-        .scaleOrdinal()
-        .domain(["Off course", "Catching up", "On track", "Leading"])
-        .range(["#FDE74C", "#afb6b5ff", "#4ed0bfff", baseHex]);
-    }
-
-    return d3
-      .scaleOrdinal()
-      .domain(["Off course", "Catching up", "On track", "Leading"])
-      .range(["#FDE74C", "#afb6b5ff", tintColor, baseHex]);
-  };
+  // Shared fill-opacity for historical (year-over-year) maps: symlog on
+  // |change| from the floor up to changeDomainMax. No change (0) stays fully
+  // opaque, since it is drawn in its own neutral colour rather than faded.
+  const changeOpacityScale = d3
+    .scaleSymlog()
+    .domain([0, changeDomainMax])
+    .range([historicalOpacityFloor, 1])
+    .clamp(true);
+  const changeOpacity = (change) =>
+    change === 0 ? 1 : changeOpacityScale(Math.abs(change));
 
   // Function to get the correct color
   const getColor = (category, value) => {
@@ -76,6 +81,8 @@ const colorScales = () => {
     getColor,
     getSequentialScale,
     getOrdinalCategoryScale,
+    getContinuousBinScale,
+    changeOpacity,
   };
 };
 

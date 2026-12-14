@@ -3,21 +3,21 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,100..900;1,100..900&family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&family=PT+Sans:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
-<link
-  rel="stylesheet"
-  href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
-/>
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="./sidebar.css" />
-<link rel="stylesheet" href="./wsis-hotfix.css">
 </head>
 
 <!-- import components -->
 
 ```js
-import { sidebar } from "./components/sidebar.js";
 import { wsisMap } from "./components/wsisMap.js";
 const wsisData = FileAttachment("./data/wsis-mapping.csv").csv();
+// PDF for ENTRY 5, opened in Mozilla's hosted pdf.js viewer like the PDFs on
+// /methodology. The file is the site's own copy (FileAttachment copies it to
+// dist; a plain <a href> to a file is not copied), so the link follows the build:
+// staging serves staging's copy, live serves live's. GitHub Pages sends
+// Access-Control-Allow-Origin: *, which the hosted viewer needs.
+const analysisPdf = FileAttachment("./data/perspectives/Internet_Accountability_in_2026.pdf").href;
+const analysisPdfViewer = `https://mozilla.github.io/pdf.js/web/viewer.html?file=${encodeURIComponent(new URL(analysisPdf, location.href).href)}`;
 ```
 
 <!-- hero -->
@@ -30,11 +30,46 @@ const wsisData = FileAttachment("./data/wsis-mapping.csv").csv();
 
   <p>The Internet Accountability Compass team publishes short-form analysis, commentary on emerging digital governance trends, and updates on the state of Internet accountability worldwide. Entries draw on the data and frameworks underpinning the Compass to shed light on the forces shaping the global digital landscape.</p>
 
+<!-- ─── ENTRY 5 ──────────────────────────────────────────────────── -->
+
+<a class="blog-img-link" href="#promises-broken-promises-kept-fragmenting-internet-accountability-in-2026">
+  <div class="blog-img-wrap">
+    <img src="./img/sebastian-schuster-J2oTWo3m018-unsplash.jpg" alt="Fragments of broken glass. Photo credit: Sebastian Schuster/Unsplash">
+  </div>
+</a>
+
+<h1 id="promises-broken-promises-kept-fragmenting-internet-accountability-in-2026">Promises Broken, Promises Kept: Fragmenting Internet Accountability in 2026</h1>
+
+<span class="blog-date">14 December 2026 · Patryk Pawlak and Nils Berglund</span>
+
+This was a year of many firsts. When Iran [initiated](https://www.cp24.com/news/world/2026/04/05/iran-internet-blackout-is-longest-nationwide-shutdown-on-record-netblocks/) an internet shutdown in February, few expected it to last for 88 days, the longest such interruption NetBlocks has [ever recorded](https://www.theguardian.com/world/2026/may/26/iran-internet-blackout) for any country. In July, AI models under test at OpenAI got around the controls meant to isolate them, [compromising the systems](https://openai.com/index/hugging-face-incident-and-the-road-ahead) of Hugging Face and ushering in an unprecedented era of AI-driven cyber threats. The environmental costs of digital investments made the headlines too, demonstrating the [impact of data centres’ electricity use](https://news.mit.edu/2026/study-reveals-data-centers-long-distance-damage-air-quality-1119) on [air pollution](https://www.newscientist.com/article/2588786-spacexai-data-centre-may-have-led-to-mississippi-air-pollution-spike/), among others.
+
+It was also the year of continuity in certain aspects. It was marked by a further decline in the implementation of global digital commitments. In October, [Freedom House](https://freedomhouse.org/report/freedom-net/2026/seismic-shifts-global-internet) officially recorded a sixteenth consecutive year of decline in global internet freedom. While there was some progress on indicators of global connectivity and infrastructure, the broader picture shows that states are continuing to fall short of their commitments, including to refrain from shutdowns, protect rights online, keep networks secure and govern AI responsibly.
+
+<details class="blog-read-more">
+<summary><span class="label-more">Read more</span><span class="label-less">Read less</span></summary>
+
+Ultimately, we call 2026 the year of fragmenting accountability. Although 117 of 172 countries demonstrate an increase in their overall internet accountability score compared to 2025, this result is credited to gains in network resilience and connectivity, where states unsurprisingly demonstrate a high level of commitment, as well as a restructured index on responsible AI, which lifted scores. However, this data also obscures the fact that some of the same countries that recorded increases in connectivity (Georgia, Pakistan, Kenya and Kazakhstan, for example) have also recorded a decline in rights and freedoms or in government accountability. Of the 102 countries that improved on the ICT Development Index, 67 fell on at least one indicator of rights or accountability.
+
+Accountability is also fragmenting geographically. While many countries in Africa or Asia still belong to the catching up or off-track categories (44 of 52 in Africa and 31 of 45 in Asia), they are also the drivers of the overall increase. Out of 117 countries that registered an increase in 2026, 89 came from Africa, Latin America or Asia. Average scores rose most in Latin America and Africa, by 1.8 and 1.6 points, against 1.1 in Europe. These gains come largely from the AI index and network resilience, while rights and accountability moved the other way: in Africa, the V-Dem accountability index fell in 27 countries and rose in 12. The distance to the top remains wide, with 13 of the 14 leading countries in Europe.
+
+Many of these trends we were able to observe thanks to new data sources that we have relied on, such as the V-Dem Digital Society Project on online freedom and the OECD’s INDIGO index on digital trade, which due to their broader coverage have ultimately made the Compass more complete. At the same time, the discrepancies between the quantitative and qualitative data continue to persist. For instance, the current measurements of connectivity do not account for new tools and methods used by governments to limit connectivity. OONI [documents](https://ooni.org/post/2026-measuring-internet-censorship-trends-challenges-impact/) a shift from outright blackouts towards throttling, intermittent blocks on individual services and “allowlisting”, where only approved sites stay reachable. In Russia, mobile internet [has been cut](https://www.theguardian.com/world/2026/mar/31/russia-splinter-internet-blackouts-telegram-analysts) across whole regions for more than a year, leaving a whitelist of approved services, and Iran has [introduced tiered access](https://ioda.inetintel.cc.gatech.edu/reports/from-war-to-sovereignty-the-normalization-of-tiered-internet-in-iran/), giving selected users unfiltered connections while the general public was confined to a domestic network. Little of this registers in measures of access or infrastructure, and only part of it in counts of shutdowns.
+
+How digital commitments are measured is also moving up the agenda. The [WSIS+20 outcome](https://www.itu.int/en/itu-wsis/Pages/ActionLines.aspx) asks the UN agencies that facilitate the WSIS action lines to draw up implementation roadmaps with targets, indicators and metrics by 2027, and the Partnership on Measuring ICT for Development to review existing indicators and methodologies. In a [paper](https://www.internetsociety.org/resources/doc/2026/non-paper-on-wsis20-implementation/) published in July, the Internet Society argued that these roadmaps should start from a baseline, measure outcomes rather than activity and deal with gaps in the data from the outset. New tools are appearing as well, including UNDP’s [Digital Development Compass](https://digitaldevelopmentcompass.undp.org/), which brings together 145 public indicators to place countries on five stages of digital development. The Internet Accountability Compass contributes to the same discussion from a different angle, by reading existing indicators against the commitments states have made.
+
+The central issue for 2027 is whether commitments survive the transition from pledges to measurement and from calm to political pressure. The WSIS+20 outcome asks the UN agencies to produce roadmaps with targets, indicators and metrics for reporting to the Commission on Science and Technology for Development in 2027, so the indicators chosen now will define what counts as accountability for years. The gaps the Internet Accountability Compass identifies, including the absence of incident data, the reliance on company-level emissions reporting and the weak capture of throttling and allowlisting, are the ones those roadmaps need to close. AI will speed up each of these problems. The same tools strengthen cyber defences and scale up attacks, censorship and surveillance. OpenAI and Anthropic have already said they are bringing their own post-quantum migration forward to the first half of 2027.
+
+Five developments are worth watching in 2027. **Elections** will test whether states keep their commitments when the political stakes are highest. Kenya votes on 10 August, and a [Thomson Reuters Foundation report](https://www.trust.org/resource/weaponising-the-law-kenya/) warns that internet and media restrictions seen in the 2024 and 2025 protests could return. This follows a year in which Kenya's connectivity rose while its rights indicators fell. El Salvador votes on 28 February after [abolishing presidential term limits](https://www.lemonde.fr/en/international/article/2025/08/01/el-salvador-abolishes-presidential-term-limits-allowing-bukele-to-run-again_6743973_4.html). China and Russia show where **AI-enabled control** is heading. China has built AI into its censorship system, with platforms such as WeChat, Weibo and Douyin using machine learning to scan text, images and video in real time. Its generative AI rules require registration and real-name use, and models are expected to follow state-approved content lines. Leaked materials indicate that China also exports these tools to other countries. Russia's 2026 AI law creates "national" and "sovereign" model categories that can be privileged in designated contexts. It is also building a state-controlled messenger, Max, which has grown to over 55 million users, and the regulator plans an AI-based traffic censorship system. Their models of control are the ones other states are most likely to copy. Iran has **normalised tiered access**, with unfiltered connections for selected users and a domestic network for everyone else, after the longest shutdown NetBlocks has recorded. Georgia saw the steepest **fall in online freedom**, as [a law on insulting officials](https://www.hrw.org/news/2026/09/18/georgia-critics-jailed-for-online-speech) was applied to social media posts. Finally, **democracies will also be tested**. [Age-verification laws](https://www.techpolicy.press/age-checks-ai-regulation-and-censorship-put-internet-freedom-under-pressure/) are spreading, and [experts warn](https://freedomhouse.org/report/freedom-net/2026/seismic-shifts-global-internet) they can create a record of what people do online that repressive governments can exploit. In Europe, the ["Chat Control" negotiations](https://cryptobriefing.com/eu-chat-control-talks-end-without-deal/) on scanning private messages collapsed in December without a deal. Whether established democracies protect encryption and anonymity will shape who sets the standard.
+
+_Read the full analysis ${html`<a href=${analysisPdfViewer} target="_blank" rel="noopener">here</a>`}_
+
+</details>
+
 <!-- ─── ENTRY 4 ──────────────────────────────────────────────────── -->
 
 <a class="blog-img-link" href="#using-the-internet-accountability-compass-to-explore-wsis-and-gdc-implementation">
   <div class="blog-img-wrap">
-    <img src="./img/perspectives_entry4_wsis.jpg" alt="Screengrab of a map displaying the total Internet Accountability score">
+    <img src="./img/matt-reiter-QcS3_Zh0rx8-unsplash.jpg" alt="An image of a compass on a walltop. Photo credit: Matt Reiter/Unsplash">
   </div>
 </a>
 
@@ -49,7 +84,7 @@ The official [WSIS-SDG matrix](https://www.itu.int/net4/wsis/sdg/) and [WSIS-GDC
 The Compass draws on twelve established global indicators, grouped into four dimensions: connectivity and infrastructure, rights and freedoms, responsibility and sustainability, and trust and resilience. Each category below opens with the core question it speaks to and what the Compass indicators can tell us about it, lists the Action Lines and WSIS+20 priorities most closely involved, and maps the three indicators to their nearest Action Lines, SDG targets and Global Digital Compact commitments. Each category closes with the open questions that the WSIS process, and the global measurement community more broadly, still needs to answer.
 
 <details class="blog-read-more">
-<summary>Read more</summary>
+<summary><span class="label-more">Read more</span><span class="label-less">Read less</span></summary>
 
 ## Connectivity and infrastructure
 
@@ -119,7 +154,7 @@ _Explore the Internet Accountability Compass by country and category, or read ou
 
 <a class="blog-img-link" href="#charting-a-way-for-stronger-internet-accountability">
   <div class="blog-img-wrap">
-    <img src="https://picsum.photos/seed/charting/640/340" alt="">
+    <img src="./img/johnny-appleseed-f2krpIYBrJc-unsplash.jpg" alt="Abstract image of screens in the dark. Photo credit: Johnny Appleseed/Unsplash">
   </div>
 </a>
 
@@ -138,7 +173,7 @@ Accountability has emerged as a central challenge of contemporary digital govern
 The Internet Accountability Compass partly addresses these challenges by providing a structured, comparative view of how countries are implementing key digital policy commitments that shape the governance and experience of the Internet. It draws on selected, publicly available datasets and indices to promote transparency, support self-assessment, and enable peer learning, rather than ranking or naming and shaming. But the Compass has also revealed how the persisting structural gaps complicate efforts to determine whether digital governance commitments translate into concrete outcomes. They also unmask deeper questions about the maturity of accountability mechanisms in the Internet ecosystem. Understanding where monitoring is possible, where evidence remains scarce, and where governance capacities are limited is essential for strengthening accountability in practice. In that sense, the Compass allows for several important observations that may guide future policymaking in the digital domain.
 
 <details class="blog-read-more">
-<summary>Read more</summary>
+<summary><span class="label-more">Read more</span><span class="label-less">Read less</span></summary>
 
 ## Mismatch between commitments and implementation persists
 
@@ -202,72 +237,11 @@ _You can find the full piece [here](https://cadmus.eui.eu/entities/publication/4
 
 </details>
 
-<!-- ─── ENTRY 2 ──────────────────────────────────────────────────── -->
-
-<a class="blog-img-link" href="#from-promises-to-practice-the-real-test-of-global-digital-cooperation">
-  <div class="blog-img-wrap">
-    <img src="https://picsum.photos/seed/cooperation/640/340" alt="">
-  </div>
-</a>
-
-<h1 id="from-promises-to-practice-the-real-test-of-global-digital-cooperation">From Promises to Practice: The Real Test of Global Digital Cooperation</h1>
-
-<span class="blog-date">27 May 2026 · Patryk Pawlak and Nils Berglund</span>
-
-_In this joint EUI interview, Patryk Pawlak and Nils Berglund discuss the gap between commitment and implementation in global digital cooperation, the outcomes of the WSIS+20 review, and the role of research and the multistakeholder community in making accountability work._
-
-In December 2025, governments concluded a significant review of global digital cooperation, known as the WSIS+20 review, at the UN General Assembly. It was a test of whether the World Summit on the Information Society (WSIS) – a process launched by the United Nations in 2003, where states came together to develop a shared framework for governing the digital transformation – still works in a world where the Internet has become a critical enabler of economic growth, as well as a source of risks to the safety and security of its users. At stake were questions about the future of the Internet Governance Forum (IGF), how WSIS relates to newer initiatives such as the Global Digital Compact (GDC), and whether governments would reaffirm a multistakeholder approach amid rising digital authoritarianism and ideological differences over how to regulate the Internet.
-
-As the Internet and digital technologies continue to reshape economies, societies, and geopolitics, we talked with Part-time Professor Patryk Pawlak and Project Lead Nils Berglund, who deliver the Global Initiative on the Future of the Internet project at the Robert Schuman Centre for Advanced Studies, about the outcomes of the review and the most pressing concern: have states delivered on their commitment to use the Internet as a transformative force working for the benefit of all people?
-
-<details class="blog-read-more">
-<summary>Read more</summary>
-
-## What is your assessment of WSIS+20?
-
-**Patryk Pawlak**: The WSIS+20 outcome document, adopted by consensus, delivered more than many expected. It made the Internet Governance Forum a permanent platform of the United Nations and explicitly links it to a multistakeholder vision of Internet governance. States also agreed on a new implementation architecture. The UN Group on the Information Society will present a joint WSIS-Global Digital Compact implementation roadmap in 2026, while WSIS Action Line facilitators will develop more detailed roadmaps that link WSIS Action Lines to Sustainable Development Goals and Global Digital Compact commitments. A biennial reporting cycle for WSIS implementation has been formalised, and dedicated workstreams on indicators and measurement have been established. These decisions send a significant signal of continuity and commitment in a turbulent geopolitical environment.
-
-Strengthening multistakeholder engagement in global digital governance processes is one of the key goals of the Global Initiative on the Future of the Internet project. Our team followed this process closely and convened a series of multistakeholder dialogues around the WSIS+20 review process in Geneva, New York, and Brussels to bring research and civil society perspectives into the debate. For us, the most important shift is that WSIS is no longer only about principles. With roadmaps, targets, and indicators now on the table, implementation and accountability have moved to the centre of global digital cooperation, and this is where research and evidence become essential.
-
-**The WSIS+20 outcome reaffirms the vision of a free and open Internet. But how does that vision square with the reality on the ground, where Internet freedom has been declining?**
-
-**Nils Berglund**: There is a clear tension between the values that states sign up to in New York and Geneva and the policies many of them pursue at home. On paper, the WSIS+20 outcome, the Global Digital Compact, and the Declaration for the Future of the Internet all commit governments to an open, global, interoperable, reliable, and secure Internet that upholds human rights. In practice, Freedom House’s Freedom on the Net 2025 report recorded the 15th consecutive year of global decline in Internet freedom, with conditions worsening in dozens of countries. Internet shutdowns and other forms of network disruption are increasingly used to stifle protests, control elections, and silence critics, with at least 130 shutdown incidents documented across 27 countries in 2025 alone.
-
-A particularly worrying trend is the way governments are targeting the tools that people rely on to keep the Internet open in restrictive environments. Recent developments in Iran are a good illustration of how governments can abuse digital tools to control populations and restrict freedoms. In our project report Tunnel Vision: Anti-Censorship Tools, End-to-End Encryption, and the Fight for a Free and Open Internet, produced with Freedom House, we show that anti-censorship tools like VPNs have been blocked in at least 21 of the 72 countries surveyed, and end-to-end encrypted platforms in at least 17. All of these cases are in countries rated Not Free or Partly Free, and they are often accompanied by criminalisation of VPN use, app store takedowns, and other measures that attack the infrastructure of circumvention itself. These practices sit very uneasily with the commitments to a free and open Internet that the same governments endorse in multilateral fora.
-
-**Patryk Pawlak**: With a view to the WSIS+20 outcome, this gap between principle and practice is where implementation and accountability come in. The question is no longer only whether we can agree on high-level language about openness and rights, but whether we can build mechanisms that make it costly for states to dismantle, restrict, or undermine the tools that keep that vision alive.
-
-**Since implementation is now the focus, how can one evaluate whether states are living up to their digital governance commitments?**
-
-**Nils Berglund**: This is one of the most critical and underdeveloped areas in global digital governance. The WSIS+20 outcome document is significant because it begins to address this, mandating implementation roadmaps with targets, indicators and metrics, and commissioning a systematic review of ICT measurement methodologies by the Partnership on Measuring ICT for Development, reporting to the Commission on Science and Technology for Development (CSTD) in 2027. But the reality is that we are still far from having a coherent monitoring infrastructure that can track whether the principles endorsed in the WSIS outcome or the Global Digital Compact are being translated into action at the national level.
-
-**Patryk Pawlak**: Several gaps stand out. First, there is a data gap: many commitments in these frameworks – on digital inclusion, Internet openness, cybersecurity, or multistakeholder participation – lack agreed-upon indicators, making systematic comparisons across countries difficult. Second, there is an institutional gap, as the various monitoring and reporting mandates are spread across multiple UN bodies, with no single body being responsible for pulling them into a coherent picture. Lastly, there is an accountability gap: even when data exists, there are few mechanisms to hold states accountable when they fall short of their commitments.
-
-**What is the role of the academic community – including the EUI – in closing these gaps?**
-
-**Patryk Pawlak**: Our project’s contribution to addressing some of these governance challenges is the Internet Accountability Compass. It is an interactive online tool that draws on multiple global indexes and datasets to assess how effectively countries are implementing the principles enshrined in the Global Digital Compact and the Declaration for the Future of the Internet. We developed the first version in dialogue with stakeholders at events such as RightsCon 2025 in Taipei and launched it publicly at the Internet Accountability Forum in Brussels.
-
-**Nils Berglund**: As the international community turns to operationalising the WSIS–SDG–GDC roadmaps, we think there is potential to further develop the Compass as a contribution to the broader WSIS implementation monitoring infrastructure, helping to identify precisely where the gaps between commitment and practice are widest, and where targeted interventions could have the greatest impact. We are currently expanding the dataset and the information we provide to make the Compass even more relevant in the future.
-
-**And what role can the multistakeholder community play in strengthening accountability and supporting the implementation of WSIS+20?**
-
-**Nils Berglund**: One of the clearest messages from WSIS+20 is that multistakeholder participation is a core ingredient of effective digital governance. Making the IGF permanent within the UN architecture sends a strong signal that governments recognise the value of having technical experts, companies, civil society, and academia at the table when digital policy is discussed, even if there are disagreements about how far that participation should extend into formal decision-making.
-
-As implementation moves forward, the multistakeholder community can contribute in several practical ways. It can generate and share evidence on what is happening on the ground, from Internet shutdowns to the impacts of AI systems and content-moderation regimes, for example. It can help design and test indicators, targets, and tools that make sense in practice. And it can provide spaces where different actors can collectively stress test ideas, surface unintended consequences, and build the trust needed to translate global commitments into national reforms.
-
-**Patryk Pawlak**: In our own work, we have tried to create such spaces. The Internet Accountability Forum we convened in Brussels in October 2025 brought together policymakers, companies, researchers, and civil society from different regions to discuss disinformation, algorithmic accountability, Internet freedom, and digital resilience, and to explore how an emerging tool like the Internet Accountability Compass could support more evidence-based debates.
-
-The strength of these conversations lies not in everyone agreeing, but in having the right people in the room to confront trade-offs openly and to identify where cooperation is still possible despite geopolitical tensions.
-
-You can read the full piece [here](https://www.eui.eu/news-hub?id=from-promises-to-practice-the-real-test-of-global-digital-cooperation).
-
-</details>
-
 <!-- ─── ENTRY 1 ──────────────────────────────────────────────────── -->
 
 <a class="blog-img-link" href="#regional-contributions-to-global-internet-accountability-debates">
   <div class="blog-img-wrap">
-    <img src="https://picsum.photos/seed/debates/640/340" alt="">
+    <img src="./img/55377397629_56e1ffb67b_k.jpg" alt="Participants of the World Summit on the Information Society (WSIS) Forum 2026, 6 to 10 July 2026 in Geneva, Switzerland, in a conference room. Photo credit: ITU/Pierre Albouy">
   </div>
 </a>
 
@@ -284,7 +258,7 @@ The gap between the language of commitment—where states pledge to uphold an op
 Yet the data infrastructure, the interpretive expertise, and the institutional mechanisms underlying such indicators and methodologies are often disproportionately shaped by global-level assumptions and lack regional context and nuance. Bridging this gap requires treating regional approaches not as secondary inputs, but as foundational building blocks of any credible accountability architecture.
 
 <details class="blog-read-more">
-<summary>Read more</summary>
+<summary><span class="label-more">Read more</span><span class="label-less">Read less</span></summary>
 
 ## When global benchmarks obscure local realities
 
@@ -322,11 +296,6 @@ _You can read the full piece [here](https://cadmus.eui.eu/entities/publication/4
 
 </details>
 
-</div>
-
-<!-- sidebar -->
-<div>
-    ${sidebar()}
 </div>
 
 ```js
@@ -390,7 +359,7 @@ _You can read the full piece [here](https://cadmus.eui.eu/entities/publication/4
       const tocToggle = document.createElement("button");
       tocToggle.className = "toc-toggle-button";
       tocToggle.setAttribute("aria-label", "Toggle table of contents");
-      tocToggle.innerHTML = `<i class="fa-solid fa-list-ul"></i> Contents`;
+      tocToggle.innerHTML = `<svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" focusable="false" style="vertical-align:-0.125em"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg> Contents`;
       tocToggle.addEventListener("click", () => {
         toc.classList.toggle("toc-open");
       });
