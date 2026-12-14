@@ -1394,6 +1394,10 @@ observablehq-loading:before {
 .blog-img-wrap img {
   display: block;
   width: 100%;
+  /* One shape for all post images (hero and landing tile): 3:2, the ratio of
+     the landscape photos; other shapes (e.g. a portrait photo) are cropped */
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
   filter: grayscale(1) contrast(1.15);
   margin: 0;
   transition: transform 0.4s ease;

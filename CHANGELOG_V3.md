@@ -1,5 +1,38 @@
 # Changelog: v3
 
+## 2026-12-14 — Perspectives: new post "Promises Broken, Promises Kept" (14 December 2026)
+
+- src/perspectives.md: ENTRY 5 at the top (above ENTRY 4), by Patryk Pawlak and Nils
+  Berglund. Text from 2026-Compass-BlogV3.docx (read from the Downloads folder; the docx
+  is not in the repo), converted with pandoc 3.10 (RStudio's bundled copy) to GFM, used
+  verbatim. Two mechanical fixes only: the nested link around "air pollution" split into
+  two links (MIT for "impact of data centres' electricity use", New Scientist for "air
+  pollution"); "for years ." -> "for years.". Left as is: "It marked by a further
+  decline" (probable typo for "It was marked by").
+- Structure as the other entries: image link, h1 with id
+  `promises-broken-promises-kept-fragmenting-internet-accountability-in-2026`, .blog-date,
+  two paragraphs visible, six inside `<details class="blog-read-more">` with the
+  Read more / Read less summary.
+- Hero: src/img/sebastian-schuster-J2oTWo3m018-unsplash.jpg (supplied by the user), alt
+  "Fragments of broken glass. Photo credit: Sebastian Schuster/Unsplash". It is portrait
+  (3888x5184, 3.4 MB).
+- style.css (.blog-img-wrap img): `aspect-ratio: 3 / 2; object-fit: cover`. All post
+  images, hero and landing tile, are now 3:2. The three existing photos are 3:2 already
+  (4158x2772, 3024x2016, 2048x1366), so they do not change; the portrait one is
+  centre-cropped. Measured boxes: 640x427 hero and 373x249 tile at 1280 px; 306x204 at 375.
+- "Read the full analysis here" links to src/data/perspectives/Internet_Accountability_in_2026.pdf
+  with target="_blank" rel="noopener". The href comes from
+  `FileAttachment(...).href` (rendered relative: ./_file/data/perspectives/…pdf). A plain
+  `<a href="./data/…pdf">` was tried first: Framework does not copy it to dist (it copies
+  only `a[download]`, which would download instead of opening) and the link check
+  reported it broken.
+- Landing tiles (featuredPreview.js): new post first; tiles are now new post (14 Dec),
+  WSIS/GDC (8 Dec), Charting a Way (27 May). Regional Contributions drops off.
+- The mobile ToC lists the new post first (it reads `.body-text h1[id]` at runtime).
+- Verify: npm run build: 1228 links validated, no broken links; dist has the PDF and the
+  image. /perspectives: the post expands/collapses, the ToC lists it, the PDF link opens in a
+  new tab.
+
 ## 2026-12-14 — Map and Countries toggle: year labels
 
 - The `modeToggle` labels on the landing map (src/index.md, `mapMode`) and on
