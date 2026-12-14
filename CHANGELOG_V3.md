@@ -1,5 +1,11 @@
 # Changelog: v3
 
+## 2026-12-14 — New post: "It was marked by"
+
+- src/perspectives.md, "Promises Broken, Promises Kept", second paragraph: "It marked by a
+  further decline" -> "It was marked by a further decline" (user's decision; the docx has
+  the typo).
+
 ## 2026-12-14 — Removed unused blogPreview.js and perspectives_entry4_wsis.jpg
 
 - src/components/blogPreview.js (old landing tiles, imported by no page) and
