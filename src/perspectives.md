@@ -11,9 +11,13 @@
 ```js
 import { wsisMap } from "./components/wsisMap.js";
 const wsisData = FileAttachment("./data/wsis-mapping.csv").csv();
-// PDF for ENTRY 5. A plain <a href> to a file is not copied to dist (Framework
-// copies only a[download], which would download instead of opening the PDF).
+// PDF for ENTRY 5, opened in Mozilla's hosted pdf.js viewer like the PDFs on
+// /methodology. The file is the site's own copy (FileAttachment copies it to
+// dist; a plain <a href> to a file is not copied), so the link follows the build:
+// staging serves staging's copy, live serves live's. GitHub Pages sends
+// Access-Control-Allow-Origin: *, which the hosted viewer needs.
 const analysisPdf = FileAttachment("./data/perspectives/Internet_Accountability_in_2026.pdf").href;
+const analysisPdfViewer = `https://mozilla.github.io/pdf.js/web/viewer.html?file=${encodeURIComponent(new URL(analysisPdf, location.href).href)}`;
 ```
 
 <!-- hero -->
@@ -57,7 +61,7 @@ The central issue for 2027 is whether commitments survive the transition from pl
 
 Five developments are worth watching in 2027. **Elections** will test whether states keep their commitments when the political stakes are highest. Kenya votes on 10 August, and a [Thomson Reuters Foundation report](https://www.trust.org/resource/weaponising-the-law-kenya/) warns that internet and media restrictions seen in the 2024 and 2025 protests could return. This follows a year in which Kenya's connectivity rose while its rights indicators fell. El Salvador votes on 28 February after [abolishing presidential term limits](https://www.lemonde.fr/en/international/article/2025/08/01/el-salvador-abolishes-presidential-term-limits-allowing-bukele-to-run-again_6743973_4.html). China and Russia show where **AI-enabled control** is heading. China has built AI into its censorship system, with platforms such as WeChat, Weibo and Douyin using machine learning to scan text, images and video in real time. Its generative AI rules require registration and real-name use, and models are expected to follow state-approved content lines. Leaked materials indicate that China also exports these tools to other countries. Russia's 2026 AI law creates "national" and "sovereign" model categories that can be privileged in designated contexts. It is also building a state-controlled messenger, Max, which has grown to over 55 million users, and the regulator plans an AI-based traffic censorship system. Their models of control are the ones other states are most likely to copy. Iran has **normalised tiered access**, with unfiltered connections for selected users and a domestic network for everyone else, after the longest shutdown NetBlocks has recorded. Georgia saw the steepest **fall in online freedom**, as [a law on insulting officials](https://www.hrw.org/news/2026/09/18/georgia-critics-jailed-for-online-speech) was applied to social media posts. Finally, **democracies will also be tested**. [Age-verification laws](https://www.techpolicy.press/age-checks-ai-regulation-and-censorship-put-internet-freedom-under-pressure/) are spreading, and [experts warn](https://freedomhouse.org/report/freedom-net/2026/seismic-shifts-global-internet) they can create a record of what people do online that repressive governments can exploit. In Europe, the ["Chat Control" negotiations](https://cryptobriefing.com/eu-chat-control-talks-end-without-deal/) on scanning private messages collapsed in December without a deal. Whether established democracies protect encryption and anonymity will shape who sets the standard.
 
-_Read the full analysis ${html`<a href=${analysisPdf} target="_blank" rel="noopener">here</a>`}_
+_Read the full analysis ${html`<a href=${analysisPdfViewer} target="_blank" rel="noopener">here</a>`}_
 
 </details>
 

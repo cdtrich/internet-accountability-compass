@@ -1,5 +1,22 @@
 # Changelog: v3
 
+## 2026-12-14 — Perspectives: analysis PDF opens in the pdf.js viewer
+
+- The "Read the full analysis here" link in the new post now opens Mozilla's hosted pdf.js
+  viewer (mozilla.github.io/pdf.js/web/viewer.html?file=…), like the PDFs on /methodology.
+  `file` is the absolute URL of the site's own copy (`FileAttachment(...).href`), so
+  staging links to staging's copy and live to live's: no repo name or branch in the link.
+  target="_blank" rel="noopener" unchanged.
+- Checked: the hosted viewer opens a Methodology PDF from raw.githubusercontent (5 pages).
+  GitHub Pages sends `Access-Control-Allow-Origin: *` on assets (checked on a staging CSS
+  file), which the viewer needs. Not testable locally: Chrome blocks mozilla.github.io from
+  fetching 127.0.0.1 (Local Network Access), so on `npm run dev` the link shows a viewer
+  error. Verify on staging after the next push.
+- The methodology links (Notes 1, 2, 4 via the viewer, Note 3 and the dataset .xlsx) point to
+  the staging repo's raw files. They load today (200), but on the live site they would
+  depend on the staging repo staying public and its `main` keeping those paths. The same
+  paths in the live repo return 404 until v3 is merged. Not changed here.
+
 ## 2026-12-14 — Perspectives: new post "Promises Broken, Promises Kept" (14 December 2026)
 
 - src/perspectives.md: ENTRY 5 at the top (above ENTRY 4), by Patryk Pawlak and Nils
