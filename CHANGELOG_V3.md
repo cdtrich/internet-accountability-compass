@@ -1,5 +1,15 @@
 # Changelog: v3
 
+## 2026-12-14 — Methodology: dataset download points at V3.0
+
+- src/methodology.md "Download the dataset" linked to
+  src/data/Internet_Accountability_IndexV6.xlsx (the pre-update workbook). It now links to
+  src/data/Internet-Accountability-Index-V3.0.xlsx, the workbook the loaders read since
+  6a1e1f5. Same staging raw URL pattern as the Methodological Note link above it.
+- Not changed: src/data/data-README.md line 15 still lists IndexV6 as "Main data source".
+- Verify: on /methodology, "Download the dataset" downloads the V3.0 workbook (staging raw
+  URL resolves once dev is pushed to staging/main).
+
 ## 2026-12-14 — WSIS/GDC post: date aligned with live; live hotfix noted
 
 - The WSIS/GDC post ("Using the Internet Accountability Compass to explore WSIS and GDC
