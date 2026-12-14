@@ -148,10 +148,13 @@ var commitmentUnique = commitments.filter(onlyUnique);
 <!-- View toggle -->
 
 ```js
+// Labels from the data years (latestYear: defined above). The second view shows
+// the whole series (sparklines, indicator histories), hence "Trend", not "Change"
+const firstYear = d3.min(dfiFull, (d) => d.year);
 const viewMode = view(
   modeToggle({
-    label1: "Latest",
-    label2: "Historical",
+    label1: `${latestYear} score`,
+    label2: `Trend ${firstYear}–${latestYear}`,
     value1: "latest",
     value2: "historical",
     initial: "latest",
@@ -160,7 +163,7 @@ const viewMode = view(
 ```
 
 ```js
-// provenance legend for the indicator charts; in Latest an empty fragment,
+// provenance legend for the indicator charts; in the latest-year view an empty fragment,
 // which clears the legend and leaves an empty block (no space)
 display(
   viewMode === "historical"
