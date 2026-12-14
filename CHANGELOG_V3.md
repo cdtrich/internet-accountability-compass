@@ -1,5 +1,21 @@
 # Changelog: v3
 
+## 2026-12-14 — WSIS/GDC post: date aligned with live; live hotfix noted
+
+- The WSIS/GDC post ("Using the Internet Accountability Compass to explore WSIS and GDC
+  implementation") went live ahead of v3 as a hotfix: PR #1 into `main` (merge 462cf2a;
+  commits 3b7d621, e0e47d7). Live date is 8 December 2026.
+- dev: date changed from 6 November to 8 December 2026 in src/perspectives.md (blog-date)
+  and src/components/featuredPreview.js (landing tile), so the v3 PR does not revert it.
+- For the v3 PR into `main` (main now differs from v2 in these files):
+  - delete src/wsis-hotfix.css and its `<link>` in src/perspectives.md (temporary: tokens and
+    tooltip rules for the WSIS charts, which live in style.css on dev);
+  - main dropped the Cadmus tile (Latin America and the Caribbean, Olga Cavalli) from
+    featuredPreview.js, as dev did in 7afe677: expect conflicts in perspectives.md and
+    featuredPreview.js; take dev's versions.
+- Verify: dev and live show "8 December 2026 · Nils Berglund" under the post heading on
+  /perspectives and on the landing tile.
+
 ## 2026-11-17 — Slide export: slide 6 reworked (user review)
 
 - 06_world_change_total_top5: the map is now slide 5's (only the five highest and lowest
