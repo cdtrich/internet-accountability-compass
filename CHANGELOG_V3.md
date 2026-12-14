@@ -1,5 +1,20 @@
 # Changelog: v3
 
+## 2026-12-14 — Methodology: notes and dataset served from the site itself
+
+- The five file links on /methodology pointed at the staging repo's raw files
+  (raw.githubusercontent / github.com/…-staging/raw/…), so the live site would have depended
+  on the staging repo. Now:
+  - Methodological Notes 1, 2, 4 (PDF): still Mozilla's hosted pdf.js viewer, with `file` =
+    the site's own copy (`FileAttachment(...).href`, absolute), via a `pdfViewer()` helper in
+    the page's first JS block. target="_blank", rel="noopener" added.
+  - Methodological Note 3 (.xlsx) and "Download the dataset" (V3.0 .xlsx):
+    `<a href="./data/…" download>`. Framework copies `a[download]` targets into the build.
+- No link in methodology.md names the staging repo any more.
+- Checked: build copies all five files (dist/_file/data/…); both downloads return 200; the
+  three viewer links render with the local file URLs; no page errors. The viewer itself
+  cannot be tested locally (Chrome blocks it from fetching 127.0.0.1): check on staging.
+
 ## 2026-12-14 — Country pages: toggle "2026 score" / "Trend 2020–2026" (229c176)
 
 - src/1countryPageTemplate.md: the view toggle reads `${latestYear} score` /
